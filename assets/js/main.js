@@ -23,7 +23,7 @@
     {
       youtubeId: "bovI_Hq5uT8",
       titulo: "Deus não está morto",
-      capa: "assets/img/video-deusnaoestamorto.png",
+      capa: "assets/img/video-deusnaoestamorto.jpg",
     },
     {
       youtubeId: "PtSBfqbsg10",
