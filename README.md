@@ -3,55 +3,75 @@
 Site portfólio do baterista e professor **Davi Ramos**, para divulgar as aulas
 presenciais em Brasília e entorno.
 
-**Stack:** HTML5 semântico + CSS nativo com variáveis + Vanilla JS (Opção A do
-briefing). Sem dependências, sem build, sem back-end.
+- **No ar:** <https://daviramosdrums.com.br> (e `www.daviramosdrums.com.br`)
+- **Repositório:** `gustavoacf-dtp/site-daviramosdrums`
+- **Stack:** HTML5 semântico + CSS nativo com variáveis + Vanilla JS.
+  Sem dependências, sem build, sem back-end.
 
-## Como abrir
+## Como rodar localmente
 
-Abra `index.html` no navegador. Para testar com servidor local:
+Abra o `index.html` direto no navegador. Para testar com servidor local:
 
 ```bash
 python -m http.server 8000   # http://localhost:8000
 ```
 
-## ⚠️ Mídias que faltam
+## Publicação
 
-O site foi construído sem acesso aos arquivos de mídia (eles estavam na máquina
-local, não no repositório). O código já aponta para os caminhos corretos e
-**não quebra** enquanto os arquivos não existem: a logo some e sobra o nome
-escrito, a foto vira um quadro pontilhado e os vídeos ausentes não geram card.
+O site é servido pelo **Cloudflare Workers** (worker `site-davi-aulabateria`),
+que está conectado a este repositório. **Todo push na `main` dispara um deploy
+automático** — acompanhe em Workers e Pages → site-davi-aulabateria →
+Implantações.
 
-Basta colocar os arquivos nos caminhos abaixo:
+O domínio está registrado no registro.br, com o DNS delegado à Cloudflare. O
+apex e o `www` estão configurados como **domínio personalizado** (tipo
+Produção) na aba Domínios do worker, cada um com seu certificado emitido
+automaticamente.
 
-| Arquivo | Onde colocar | Se faltar |
-|---|---|---|
-| Logo | `assets/img/logo.png` | wordmark "JustDrums" sem símbolo |
-| Foto de perfil | `assets/img/perfil.jpg` | moldura pontilhada com aviso |
-| Vídeos | `assets/video/video-1.mp4` … `video-4.mp4` | card não aparece |
+## Galeria de vídeos
 
-Os vídeos são listados na constante `VIDEOS`, no topo de `assets/js/main.js` —
-é lá que se muda nome do arquivo, título do card e capa. Pode ter quantos
-quiser; a proporção de cada vídeo é detectada automaticamente, então vertical e
-horizontal convivem no mesmo grid sem corte.
-
-## Envio do formulário
-
-Por padrão o formulário abre o e-mail do visitante com a mensagem já montada
-para **daviwrrf@gmail.com**. Funciona na hora, sem cadastro em lugar nenhum.
-
-Para o envio acontecer em segundo plano (sem abrir o cliente de e-mail), crie
-uma conta gratuita no [Formspree](https://formspree.io) com o e-mail
-`daviwrrf@gmail.com` e cole o endpoint na constante `FORMSPREE`, no topo de
-`assets/js/main.js`:
+Os vídeos ficam na constante `VIDEOS`, no topo de `assets/js/main.js`:
 
 ```js
-var FORMSPREE = 'https://formspree.io/f/seu-codigo';
+var VIDEOS = [
+  {
+    youtubeId: "qdHYyRxoMDw",
+    titulo: "Águas Profundas",
+    capa: "assets/img/video-aguasprofundas.jpg",
+  },
+];
 ```
+
+| Campo | Observação |
+|---|---|
+| `youtubeId` | só o ID do vídeo, não a URL inteira. Em `youtu.be/qdHYyRxoMDw`, o ID é `qdHYyRxoMDw` |
+| `titulo` | legenda abaixo do vídeo e título acessível do player |
+| `capa` | usado apenas em vídeo de arquivo local; no YouTube a miniatura vem do próprio YouTube |
+
+Cada item vira um player do YouTube incorporado, com proporção 16/9 e
+carregamento adiado (`loading="lazy"`). Para adicionar um vídeo, basta
+acrescentar um objeto à lista.
+
+O código também aceita vídeo hospedado no próprio site, trocando `youtubeId`
+por `arquivo: "assets/video/nome.mp4"`. Nesse caso a proporção real do arquivo
+é detectada sozinha e o `capa` vira a imagem de pôster. Hoje nenhum vídeo é
+servido assim — a pasta `assets/video/` está vazia de propósito, para não
+pesar o deploy.
+
+## Formulário de interesse
+
+O envio vai para **daviwrrf@gmail.com** pelo [Formspree](https://formspree.io),
+já configurado na constante `FORMSPREE` de `assets/js/main.js`. O envio
+acontece em segundo plano, sem abrir o cliente de e-mail do visitante.
+
+Deixando `FORMSPREE` como string vazia, o site volta ao modo alternativo: monta
+a mensagem e abre o e-mail do visitante já preenchido. Útil se o Formspree
+estourar a cota do plano gratuito.
 
 Nos dois casos a confirmação exibida é a mesma:
 **"Informações encaminhadas com sucesso! Aguarde meu contato."**
 
-### Regras de validação já implementadas
+### Regras de validação
 
 | Campo | Regra |
 |---|---|
@@ -63,7 +83,7 @@ Nos dois casos a confirmação exibida é a mesma:
 | E-mail | obrigatório, formato validado |
 | Tenho interesse | checkbox, marcado por padrão |
 
-## Contatos e links usados no site
+## Contatos e links do site
 
 - WhatsApp: **(61) 99514-9266** — `https://wa.me/5561995149266` com mensagem pronta
 - E-mail do professor: **daviwrrf@gmail.com**
@@ -72,14 +92,12 @@ Nos dois casos a confirmação exibida é a mesma:
 
 ## Identidade visual
 
-Não havia `tailwind.config.js`, `theme.css`, `variables.css` nem tokens de marca
-no diretório, então foi adotado o fallback previsto no briefing: **tema escuro
-de alto contraste**, com âmbar (`#f2b53c`) como cor de marca e verde do WhatsApp
-nas ações de contato.
+Tema escuro de alto contraste, com âmbar (`#f2b53c`) como cor de marca e verde
+do WhatsApp nas ações de contato.
 
-Toda a paleta está no `:root` de `assets/css/styles.css`. Quando a paleta oficial
-da logo estiver definida, mudar `--accent` e as superfícies ali já reflete no
-site inteiro.
+Toda a paleta está no `:root` de `assets/css/styles.css`. Quando a paleta
+oficial da logo estiver definida, mudar `--accent` e as superfícies ali reflete
+no site inteiro.
 
 ## Estrutura
 
@@ -87,15 +105,24 @@ site inteiro.
 index.html              página única
 assets/css/styles.css   estilos e variáveis de tema
 assets/js/main.js       config (VIDEOS, FORMSPREE), menu, galeria e formulário
-assets/img/             logo.png e perfil.jpg
-assets/video/           vídeos da galeria
+assets/img/             fotos e capas
+assets/video/           vazia (vídeos estão no YouTube)
 ```
 
-Seções: cabeçalho, hero, sobre mim, aulas, galeria de vídeos, redes sociais,
-contato e rodapé.
+Seções da página: cabeçalho, hero, sobre mim, aulas, galeria de vídeos, redes
+sociais, contato e rodapé.
 
-## Publicação
+### Imagens
 
-Site estático — qualquer hospedagem serve. No GitHub Pages:
-`Settings → Pages → Source: Deploy from a branch`, apontando para a branch e a
-pasta raiz.
+Guarde as imagens em JPEG, não em PNG. As artes originais somavam 4,9 MB e,
+convertidas para JPEG na qualidade 82, caíram para 552 KB sem diferença visível
+— o site é aberto sobretudo pelo celular em rede móvel, e PNG de foto ou arte
+custa caro ali.
+
+## Pendência
+
+O `index.html` referencia `assets/img/logo.png` no favicon, no cabeçalho e no
+rodapé, mas **o arquivo não está no repositório**. Enquanto faltar, o favicon
+não carrega e no lugar da marca aparece o nome escrito "JustDrums" — é uma
+degradação proposital, não quebra o layout. Basta adicionar o arquivo nesse
+caminho para os três voltarem a funcionar, sem mexer em código.
