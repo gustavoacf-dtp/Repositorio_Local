@@ -121,10 +121,14 @@ convertidas para JPEG na qualidade 82, caíram para 552 KB sem diferença visív
 — o site é aberto sobretudo pelo celular em rede móvel, e PNG de foto ou arte
 custa caro ali.
 
-## Pendência
+### Logo
 
-O `index.html` referencia `assets/img/logo.png` no favicon, no cabeçalho e no
-rodapé, mas **o arquivo não está no repositório**. Enquanto faltar, o favicon
-não carrega e no lugar da marca aparece o nome escrito "JustDrums" — é uma
-degradação proposital, não quebra o layout. Basta adicionar o arquivo nesse
-caminho para os três voltarem a funcionar, sem mexer em código.
+`assets/img/logo.png` é usada no favicon, no cabeçalho (48×48) e no rodapé
+(40×40). O arquivo está em 256×256 e 109 KB — já cobre telas de alta densidade
+com folga. A arte original em 2048×2048 ficou em `assets/img/logo-original.png`
+para impressão e redes sociais; ela não é referenciada por nenhuma página.
+Se for trocar a logo, redimensione antes de commitar: a versão original pesava
+7,9 MB, quinze vezes mais que todo o resto das imagens do site somado.
+
+Se o arquivo faltar, o `index.html` degrada de propósito — o favicon não carrega
+e no lugar da marca aparece o nome escrito "JustDrums", sem quebrar o layout.
