@@ -83,6 +83,13 @@ var DEPOIMENTOS = [
 | `detalhe` | linha de baixo, em cinza (ex.: `aluna em Bauru`). Opcional |
 | `capa` | opcional; sem ela o site usa a miniatura do próprio YouTube |
 
+Sem `capa`, o site tenta a miniatura `oardefault` primeiro — é a única que o
+YouTube serve na proporção original do vídeo, o que num Short em pé evita a
+imagem cortada. Se o vídeo não tiver essa versão, cai para `maxresdefault` e
+depois para `hqdefault`, ambas 16/9. Se o enquadramento de algum depoimento
+ficar estranho, aponte `capa` para um arquivo em `assets/img/` e o problema
+acaba.
+
 **Enquanto `DEPOIMENTOS` estiver vazia, a seção inteira e os dois links para ela
 (menu e rodapé) somem da página.** É proposital: melhor não existir do que
 anunciar "em breve". Assim que o primeiro vídeo entrar na lista, tudo reaparece

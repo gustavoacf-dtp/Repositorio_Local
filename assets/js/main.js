@@ -45,7 +45,18 @@
           { youtubeId: "AbCdEf12345", nome: "Renata Lima", detalhe: "aluna" },
           { youtubeId: "GhIjKl67890", nome: "Bruna", detalhe: "aluna em Bauru" },
   */
-  var DEPOIMENTOS = [];
+  var DEPOIMENTOS = [
+    {
+      youtubeId: "zjpFmuhlcls",
+      nome: "Bruno Cesar",
+      detalhe: "Aluno",
+    },
+    {
+      youtubeId: "y3tL_Of8ycE",
+      nome: "Lorhanye",
+      detalhe: "Primeira aula da Lorhanye 😍",
+    },
+  ];
 
   /* 3) Envio do formulário.
         - Deixando FORMSPREE vazio, o site abre o e-mail do aluno com a
@@ -227,19 +238,23 @@
       var capa = document.createElement("img");
       capa.alt = "";
       capa.loading = "lazy";
-      capa.src =
-        item.capa ||
-        "https://img.youtube.com/vi/" + item.youtubeId + "/maxresdefault.jpg";
-      // sem capa própria: se a miniatura grande não existir, cai na padrão
-      if (!item.capa) {
-        capa.addEventListener(
-          "error",
-          function () {
-            capa.src =
-              "https://img.youtube.com/vi/" + item.youtubeId + "/hqdefault.jpg";
-          },
-          { once: true }
-        );
+
+      if (item.capa) {
+        capa.src = item.capa;
+      } else {
+        /* Sem capa própria, usa a miniatura do YouTube. A ordem importa:
+           'oardefault' é a única que vem na proporção original do vídeo, o que
+           para um Short em pé evita a imagem cortada; as outras são 16/9 e
+           entram como reserva, porque nem todo vídeo tem as três. */
+        var tentativas = ["oardefault", "maxresdefault", "hqdefault"];
+        var proxima = function () {
+          var nome = tentativas.shift();
+          if (!nome) return; // acabaram as opções: fica o fundo preto do card
+          capa.src =
+            "https://img.youtube.com/vi/" + item.youtubeId + "/" + nome + ".jpg";
+        };
+        capa.addEventListener("error", proxima);
+        proxima();
       }
 
       var play = document.createElement("span");
