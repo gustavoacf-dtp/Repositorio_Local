@@ -691,9 +691,10 @@ code {
   background: #000;
   display: block;
 }
-/* a proporção real é aplicada por JS quando os metadados carregam,
-   para não cortar nem vídeo vertical nem horizontal */
-.video-card[data-proporcao] video {
+/* a proporção é aplicada por JS (16/9 na galeria, 9/16 nos depoimentos, e a
+   real do arquivo quando os metadados carregam), para não cortar a imagem */
+.video-card[data-proporcao] video,
+.video-card[data-proporcao] iframe {
   aspect-ratio: var(--proporcao);
 }
 
@@ -745,6 +746,13 @@ code {
   font-weight: 700;
   font-size: 0.95rem;
 }
+.video-card figcaption span {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 .video-vazio {
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -756,6 +764,50 @@ code {
 .video-cta {
   margin-top: 1.8rem;
   text-align: center;
+}
+
+/* ---------- depoimentos de alunos ---------- */
+.section[hidden] {
+  display: none;
+}
+.depo-titulo {
+  font-size: clamp(1.4rem, 1.05rem + 1.3vw, 2.05rem);
+}
+/* vídeos em pé: colunas de largura fixa, senão o card estica e fica
+   altíssimo quando há só dois depoimentos na linha */
+.depo-grid {
+  grid-template-columns: repeat(auto-fit, minmax(0, 300px));
+  justify-content: center;
+}
+.depo-cta {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.8rem, 4vw, 2.6rem) 1.2rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.depo-cta h3 {
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.5rem;
+}
+.depo-cta p {
+  max-width: 46ch;
+  margin: 0 auto 1.6rem;
+  color: var(--text-muted);
+}
+.depo-cta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: center;
+}
+@media (max-width: 479px) {
+  .depo-cta-acoes .btn {
+    width: 100%;
+  }
 }
 
 /* ---------- redes sociais ---------- */

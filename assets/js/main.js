@@ -32,7 +32,22 @@
     },
   ];
 
-  /* 2) Envio do formulário.
+  /* 2) Depoimentos de alunos (seção "Depoimentos").
+        Mesmos campos da lista acima. O 'youtubeId' é o que aparece no
+        endereço do vídeo, depois de "watch?v=" ou de "/shorts/".
+        'nome' e 'detalhe' viram a legenda embaixo do card
+        (ex.: Renata Lima / aluna). 'capa' é opcional: sem ela o site usa a
+        miniatura do próprio YouTube.
+        Enquanto esta lista estiver vazia, a seção inteira e o link dela
+        somem da página — nada de "em breve" no ar.
+
+        Exemplo de como preencher:
+          { youtubeId: "AbCdEf12345", nome: "Renata Lima", detalhe: "aluna" },
+          { youtubeId: "GhIjKl67890", nome: "Bruna", detalhe: "aluna em Bauru" },
+  */
+  var DEPOIMENTOS = [];
+
+  /* 3) Envio do formulário.
         - Deixando FORMSPREE vazio, o site abre o e-mail do aluno com a
           mensagem já pronta para daviwrrf@gmail.com (funciona sem cadastro).
         - Preenchendo com o endpoint do Formspree (https://formspree.io —
@@ -138,11 +153,18 @@
     });
   }
 
-  /* -------------------------------------------------- galeria de vídeos */
-  var grid = document.getElementById("videoGrid");
-  var vazio = document.getElementById("videoVazio");
+  /* ------------------------------------------ galerias de vídeo (YouTube) */
 
-  if (grid) {
+  /* Monta uma grade de vídeos a partir de uma lista de configuração.
+     É usada duas vezes: na galeria (vídeos deitados, 16/9) e nos depoimentos
+     de alunos (vídeos em pé, 9/16). Devolve quantos cards entraram na página. */
+  function montarGaleria(grid, lista, opcoes) {
+    if (!grid || !lista || !lista.length) return 0;
+
+    opcoes = opcoes || {};
+    var proporcao = opcoes.proporcao || "16 / 9";
+    var vazio = opcoes.vazio || null;
+
     function conferirGaleria() {
       if (!vazio) return;
       vazio.hidden = grid.children.length > 0;
@@ -166,31 +188,41 @@
       );
     }
 
+    /* Legenda: aceita 'titulo' (galeria) ou 'nome' + 'detalhe' (depoimentos). */
     function novoCard(item) {
       var card = document.createElement("figure");
       card.className = "video-card reveal";
-      if (item.titulo) {
+      card.style.setProperty("--proporcao", proporcao);
+      card.setAttribute("data-proporcao", "");
+
+      if (item.nome || item.titulo) {
         var legenda = document.createElement("figcaption");
-        legenda.textContent = item.titulo;
+        var principal = document.createElement("strong");
+        principal.textContent = item.nome || item.titulo;
+        legenda.appendChild(principal);
+        if (item.detalhe) {
+          var secundario = document.createElement("span");
+          secundario.textContent = item.detalhe;
+          legenda.appendChild(secundario);
+        }
         card.appendChild(legenda);
       }
       return card;
     }
 
+    function rotulo(item) {
+      return item.nome || item.titulo || "vídeo";
+    }
+
     /* YouTube: mostra a capa e só carrega o player no clique. Evita baixar
-       três players de uma vez só para abrir a página. */
+       vários players de uma vez só para abrir a página. */
     function cardYoutube(item) {
       var card = novoCard(item);
-      card.style.setProperty("--proporcao", "16 / 9");
-      card.setAttribute("data-proporcao", "");
 
       var botao = document.createElement("button");
       botao.type = "button";
       botao.className = "yt-miniatura";
-      botao.setAttribute(
-        "aria-label",
-        "Reproduzir: " + (item.titulo || "vídeo")
-      );
+      botao.setAttribute("aria-label", "Reproduzir: " + rotulo(item));
 
       var capa = document.createElement("img");
       capa.alt = "";
@@ -226,7 +258,7 @@
           "https://www.youtube.com/embed/" +
           item.youtubeId +
           "?autoplay=1&rel=0";
-        player.title = item.titulo || "Vídeo do YouTube";
+        player.title = rotulo(item);
         player.setAttribute("frameborder", "0");
         player.setAttribute(
           "allow",
@@ -259,7 +291,6 @@
           "--proporcao",
           video.videoWidth + " / " + video.videoHeight
         );
-        card.setAttribute("data-proporcao", "");
       });
 
       // arquivo inexistente: o card simplesmente não aparece
@@ -276,7 +307,7 @@
       return card;
     }
 
-    VIDEOS.forEach(function (item) {
+    lista.forEach(function (item) {
       var card = item.youtubeId
         ? cardYoutube(item)
         : item.arquivo
@@ -288,6 +319,33 @@
     });
 
     conferirGaleria();
+    return grid.children.length;
+  }
+
+  montarGaleria(document.getElementById("videoGrid"), VIDEOS, {
+    proporcao: "16 / 9",
+    vazio: document.getElementById("videoVazio"),
+  });
+
+  /* Depoimentos: vídeos em pé, no formato dos Shorts. Enquanto a lista
+     DEPOIMENTOS estiver vazia, a seção e o link dela saem da página — é
+     melhor não existir do que ficar um "em breve" no ar. */
+  var totalDepoimentos = montarGaleria(
+    document.getElementById("depoimentosGrid"),
+    DEPOIMENTOS,
+    { proporcao: "9 / 16" }
+  );
+
+  if (!totalDepoimentos) {
+    var secaoDepo = document.getElementById("depoimentos");
+    if (secaoDepo) secaoDepo.hidden = true;
+    Array.prototype.forEach.call(
+      document.querySelectorAll('a[href="#depoimentos"]'),
+      function (link) {
+        var item = link.closest("li");
+        (item || link).remove();
+      }
+    );
   }
 
   /* ------------------------------------------- máscara de telefone */

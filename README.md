@@ -60,6 +60,38 @@ por `arquivo: "assets/video/nome.mp4"`. Nesse caso a proporção real do arquivo
 some da página sem deixar card quebrado. Hoje nenhum vídeo é servido assim — a pasta `assets/video/` está vazia de propósito, para não
 pesar o deploy.
 
+## Depoimentos de alunos
+
+Seção própria, logo depois de Redes Sociais, com os vídeos em que os alunos
+contam a experiência e mostram a evolução. Funciona com o mesmo mecanismo da
+galeria — capa primeiro, player do YouTube só no clique — mas em pé (9/16), no
+formato dos Shorts.
+
+A lista fica em `assets/js/main.js`:
+
+```js
+var DEPOIMENTOS = [
+  { youtubeId: "AbCdEf12345", nome: "Renata Lima", detalhe: "aluna" },
+  { youtubeId: "GhIjKl67890", nome: "Bruna", detalhe: "aluna em Bauru" },
+];
+```
+
+| Campo | Observação |
+|---|---|
+| `youtubeId` | o ID do vídeo. Em `youtube.com/shorts/AbCdEf12345`, o ID é `AbCdEf12345` |
+| `nome` | linha de cima da legenda, em destaque |
+| `detalhe` | linha de baixo, em cinza (ex.: `aluna em Bauru`). Opcional |
+| `capa` | opcional; sem ela o site usa a miniatura do próprio YouTube |
+
+**Enquanto `DEPOIMENTOS` estiver vazia, a seção inteira e os dois links para ela
+(menu e rodapé) somem da página.** É proposital: melhor não existir do que
+anunciar "em breve". Assim que o primeiro vídeo entrar na lista, tudo reaparece
+sozinho, sem mexer em HTML.
+
+No fim da seção há o convite **"Venha aprender bateria"**, com os botões
+_Falar no WhatsApp_ (abre a conversa já com a mensagem pronta) e _Deixar meu
+recado_ (desce até o formulário de contato).
+
 ## Formulário de interesse
 
 O envio vai para **daviwrrf@gmail.com** pelo [Formspree](https://formspree.io),
@@ -112,7 +144,7 @@ assets/video/           vazia (vídeos estão no YouTube)
 ```
 
 Seções da página: cabeçalho, hero, sobre mim, aulas, galeria de vídeos, redes
-sociais, contato e rodapé.
+sociais, depoimentos de alunos, contato e rodapé.
 
 ### Imagens
 
