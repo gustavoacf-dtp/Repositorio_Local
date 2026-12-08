@@ -148,66 +148,101 @@
       vazio.hidden = grid.children.length > 0;
     }
 
-    VIDEOS.forEach(function (item) {
+    /* Só um vídeo por vez: devolve os cards do YouTube ao estado de capa
+       e pausa os vídeos servidos pelo próprio site. */
+    function recolherOutros(atual) {
+      Array.prototype.forEach.call(
+        grid.querySelectorAll(".video-card"),
+        function (card) {
+          if (card === atual) return;
+          var player = card.querySelector("iframe");
+          if (player && card.miniatura) {
+            player.remove();
+            card.insertBefore(card.miniatura, card.firstChild);
+          }
+          var local = card.querySelector("video");
+          if (local) local.pause();
+        }
+      );
+    }
+
+    function novoCard(item) {
       var card = document.createElement("figure");
       card.className = "video-card reveal";
+      if (item.titulo) {
+        var legenda = document.createElement("figcaption");
+        legenda.textContent = item.titulo;
+        card.appendChild(legenda);
+      }
+      return card;
+    }
 
-      var iframe = document.createElement("iframe");
-
-      iframe.src = "https://www.youtube.com/embed/" + item.youtubeId + "?rel=0";
-
-      iframe.title = item.titulo || "Vídeo do YouTube";
-
-      iframe.setAttribute("frameborder", "0");
-
-      iframe.setAttribute(
-        "allow",
-        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      );
-
-      iframe.setAttribute("allowfullscreen", "");
-      iframe.setAttribute("loading", "lazy");
-
-      // proporção padrão do YouTube
+    /* YouTube: mostra a capa e só carrega o player no clique. Evita baixar
+       três players de uma vez só para abrir a página. */
+    function cardYoutube(item) {
+      var card = novoCard(item);
       card.style.setProperty("--proporcao", "16 / 9");
       card.setAttribute("data-proporcao", "");
 
-      var legenda = document.createElement("figcaption");
-      legenda.textContent = item.titulo || "";
+      var botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "yt-miniatura";
+      botao.setAttribute(
+        "aria-label",
+        "Reproduzir: " + (item.titulo || "vídeo")
+      );
 
-      card.appendChild(iframe);
-
-      if (item.titulo) {
-        card.appendChild(legenda);
+      var capa = document.createElement("img");
+      capa.alt = "";
+      capa.loading = "lazy";
+      capa.src =
+        item.capa ||
+        "https://img.youtube.com/vi/" + item.youtubeId + "/maxresdefault.jpg";
+      // sem capa própria: se a miniatura grande não existir, cai na padrão
+      if (!item.capa) {
+        capa.addEventListener(
+          "error",
+          function () {
+            capa.src =
+              "https://img.youtube.com/vi/" + item.youtubeId + "/hqdefault.jpg";
+          },
+          { once: true }
+        );
       }
 
-      grid.appendChild(card);
+      var play = document.createElement("span");
+      play.className = "yt-play";
+      play.setAttribute("aria-hidden", "true");
 
-      observarReveals([card]);
-    });
+      botao.appendChild(capa);
+      botao.appendChild(play);
+      card.insertBefore(botao, card.firstChild);
+      card.miniatura = botao;
 
-    conferirGaleria();
+      botao.addEventListener("click", function () {
+        recolherOutros(card);
+        var player = document.createElement("iframe");
+        player.src =
+          "https://www.youtube.com/embed/" +
+          item.youtubeId +
+          "?autoplay=1&rel=0";
+        player.title = item.titulo || "Vídeo do YouTube";
+        player.setAttribute("frameborder", "0");
+        player.setAttribute(
+          "allow",
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        );
+        player.setAttribute("allowfullscreen", "");
+        botao.remove();
+        card.insertBefore(player, card.firstChild);
+      });
 
-    if (!VIDEOS.length && vazio) {
-      vazio.hidden = false;
+      return card;
     }
-  }
 
-  /*
-  var grid = document.getElementById("videoGrid");
-  var vazio = document.getElementById("videoVazio");
-
-  if (grid) {
-    var restantes = VIDEOS.length;
-
-    function conferirGaleria() {
-      if (!vazio) return;
-      vazio.hidden = grid.children.length > 0;
-    }
-
-    VIDEOS.forEach(function (item) {
-      var card = document.createElement("figure");
-      card.className = "video-card reveal";
+    /* Vídeo hospedado no próprio site. */
+    function cardArquivo(item) {
+      var card = novoCard(item);
 
       var video = document.createElement("video");
       video.src = item.arquivo;
@@ -230,30 +265,30 @@
       // arquivo inexistente: o card simplesmente não aparece
       video.addEventListener("error", function () {
         card.remove();
-        restantes -= 1;
         conferirGaleria();
       });
 
-      // só um vídeo toca por vez
       video.addEventListener("play", function () {
-        grid.querySelectorAll("video").forEach(function (outro) {
-          if (outro !== video) outro.pause();
-        });
+        recolherOutros(card);
       });
 
-      var legenda = document.createElement("figcaption");
-      legenda.textContent = item.titulo || "";
+      card.insertBefore(video, card.firstChild);
+      return card;
+    }
 
-      card.appendChild(video);
-      if (item.titulo) card.appendChild(legenda);
+    VIDEOS.forEach(function (item) {
+      var card = item.youtubeId
+        ? cardYoutube(item)
+        : item.arquivo
+        ? cardArquivo(item)
+        : null;
+      if (!card) return; // item sem origem válida é ignorado
       grid.appendChild(card);
       observarReveals([card]);
     });
 
     conferirGaleria();
-    if (!VIDEOS.length && vazio) vazio.hidden = false;
   }
-    */
 
   /* ------------------------------------------- máscara de telefone */
   var tel = document.getElementById("telefone");

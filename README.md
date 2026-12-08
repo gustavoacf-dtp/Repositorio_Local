@@ -46,16 +46,18 @@ var VIDEOS = [
 |---|---|
 | `youtubeId` | só o ID do vídeo, não a URL inteira. Em `youtu.be/qdHYyRxoMDw`, o ID é `qdHYyRxoMDw` |
 | `titulo` | legenda abaixo do vídeo e título acessível do player |
-| `capa` | usado apenas em vídeo de arquivo local; no YouTube a miniatura vem do próprio YouTube |
+| `capa` | imagem exibida antes do play. Se omitida, usa a miniatura do próprio YouTube |
 
-Cada item vira um player do YouTube incorporado, com proporção 16/9 e
-carregamento adiado (`loading="lazy"`). Para adicionar um vídeo, basta
-acrescentar um objeto à lista.
+Cada card mostra a capa com um botão de play, e **o player do YouTube só é
+carregado quando a pessoa clica**. Sem isso a página abriria baixando três
+players de uma vez. Apenas um vídeo toca por vez: ao abrir outro, o anterior
+volta para a capa. Para adicionar um vídeo, basta acrescentar um objeto à
+lista.
 
 O código também aceita vídeo hospedado no próprio site, trocando `youtubeId`
 por `arquivo: "assets/video/nome.mp4"`. Nesse caso a proporção real do arquivo
-é detectada sozinha e o `capa` vira a imagem de pôster. Hoje nenhum vídeo é
-servido assim — a pasta `assets/video/` está vazia de propósito, para não
+é detectada sozinha, o `capa` vira a imagem de pôster e um arquivo inexistente
+some da página sem deixar card quebrado. Hoje nenhum vídeo é servido assim — a pasta `assets/video/` está vazia de propósito, para não
 pesar o deploy.
 
 ## Formulário de interesse
