@@ -49,12 +49,12 @@
     {
       youtubeId: "zjpFmuhlcls",
       nome: "Bruno Cesar",
-      detalhe: "Aluno",
+      detalhe: "😱 Tá evoluindo absurdamente rápido. Mandando muito!!!",
     },
     {
       youtubeId: "y3tL_Of8ycE",
       nome: "Lorhanye",
-      detalhe: "Primeira aula da Lorhanye 😍",
+      detalhe: "😍 Primeira aula da Lorhanye",
     },
   ];
 
@@ -251,7 +251,11 @@
           var nome = tentativas.shift();
           if (!nome) return; // acabaram as opções: fica o fundo preto do card
           capa.src =
-            "https://img.youtube.com/vi/" + item.youtubeId + "/" + nome + ".jpg";
+            "https://img.youtube.com/vi/" +
+            item.youtubeId +
+            "/" +
+            nome +
+            ".jpg";
         };
         capa.addEventListener("error", proxima);
         proxima();

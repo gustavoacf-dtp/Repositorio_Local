@@ -770,9 +770,13 @@ code {
 .section[hidden] {
   display: none;
 }
+
+/*
 .depo-titulo {
   font-size: clamp(1.4rem, 1.05rem + 1.3vw, 2.05rem);
 }
+*/
+
 /* vídeos em pé: colunas de largura fixa, senão o card estica e fica
    altíssimo quando há só dois depoimentos na linha */
 .depo-grid {
