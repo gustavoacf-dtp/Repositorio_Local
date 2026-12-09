@@ -1,1 +1,4 @@
 assets/video/AguasProfundas.mp4
+node_modules/
+.wrangler/
+.dev.vars
