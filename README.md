@@ -128,11 +128,15 @@ Três segredos do Worker, cadastrados no painel da Cloudflare em
 | `ADMIN_SENHA_HASH` | a saída do `node scripts/gerar-senha.mjs` |
 | `SESSAO_SEGREDO` | texto longo e aleatório, só para assinar o cookie |
 
-Para gerar o hash:
+Para gerar o `ADMIN_SENHA_HASH` e o `SESSAO_SEGREDO`, há dois caminhos — os
+dois fazem a mesma conta, e em nenhum deles a senha sai da sua máquina:
 
-```bash
-node scripts/gerar-senha.mjs            # pergunta a senha e imprime o hash
-```
+- **Sem linha de comando:** abra `scripts/gerar-senha.html` no navegador (é um
+  arquivo comum, basta dar dois cliques). A página faz a conta ali mesmo e não
+  envia nada para lugar nenhum. Ela fica fora de `public/`, então não vai para
+  o ar.
+- **Pelo terminal:** `node scripts/gerar-senha.mjs` — ele pergunta a senha sem
+  mostrá-la na tela e imprime o hash.
 
 Trocar o `SESSAO_SEGREDO` derruba todas as sessões abertas — é assim que se
 expulsa alguém sem trocar a senha.
@@ -155,6 +159,7 @@ arquivo `.dev.vars` está no `.gitignore` e **não pode** ser commitado.
 ```bash
 cp .dev.vars.exemplo .dev.vars
 node scripts/gerar-senha.mjs            # cole o hash no .dev.vars
+                                        # (ou use o scripts/gerar-senha.html)
 npx wrangler dev --local
 ```
 
@@ -224,7 +229,8 @@ worker/                      o que roda no servidor, nunca servido ao visitante
   api.js                     as rotas que o painel chama
   validar.js                 confere tudo que o painel manda antes de gravar
 
-scripts/gerar-senha.mjs      gera o hash da senha do painel
+scripts/gerar-senha.mjs      gera o hash da senha, pelo terminal
+scripts/gerar-senha.html     o mesmo, pelo navegador, sem instalar nada
 arte/logo-original.png       arte da logo em alta, fora do site
 wrangler.jsonc               configuração do Worker e do banco
 .dev.vars.exemplo            modelo do .dev.vars (que nunca vai para o git)

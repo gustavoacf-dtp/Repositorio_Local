@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Segredos do painel</title>
+    <!--
+      Esta página NÃO vai para o ar: só o que está em public/ é publicado.
+      Ela existe para gerar o ADMIN_SENHA_HASH sem precisar de linha de comando.
+
+      Nada aqui sai do seu computador. Não há rede, não há formulário que envie
+      nada: a conta é feita pelo próprio navegador, com a mesma receita do
+      worker/auth.js (PBKDF2-HMAC-SHA256, 210 mil iterações, sal aleatório).
+    -->
+    <style>
+      :root {
+        --fundo: #16161a;
+        --caixa: #1e1e24;
+        --linha: #32323c;
+        --texto: #ececf1;
+        --fraco: #9a9aa8;
+        --marca: #f2b53c;
+        --erro: #ff7a7a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--fundo);
+        color: var(--texto);
+        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main { width: 100%; max-width: 560px; }
+      h1 { margin: 0 0 0.4rem; font-size: 1.45rem; }
+      .sub { margin: 0 0 1.6rem; color: var(--fraco); font-size: 0.95rem; }
+      h2 {
+        margin: 2.2rem 0 0.6rem;
+        font-size: 0.82rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--marca);
+      }
+      h2:first-of-type { margin-top: 0; }
+      h2 + .sub { margin-bottom: 0.9rem; }
+      .caixa {
+        background: var(--caixa);
+        border: 1px solid var(--linha);
+        border-radius: 14px;
+        padding: 1.4rem;
+      }
+      label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; color: var(--fraco); }
+      input[type="password"], input[type="text"] {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        margin-bottom: 1rem;
+        background: #141418;
+        border: 1px solid var(--linha);
+        border-radius: 9px;
+        color: var(--texto);
+        font-size: 1rem;
+        font-family: inherit;
+      }
+      input:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+      button {
+        width: 100%;
+        padding: 0.8rem;
+        border: 0;
+        border-radius: 9px;
+        background: var(--marca);
+        color: #1a1a1a;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.55; cursor: progress; }
+      .recado { margin-top: 1rem; font-size: 0.92rem; min-height: 1.4em; }
+      .recado.erro { color: var(--erro); }
+      .saida { margin-top: 1.4rem; display: none; }
+      .saida.aparece { display: block; }
+      code {
+        display: block;
+        padding: 0.85rem;
+        background: #141418;
+        border: 1px solid var(--linha);
+        border-radius: 9px;
+        font-size: 0.82rem;
+        word-break: break-all;
+        user-select: all;
+      }
+      .passos { margin: 1.6rem 0 0; padding-left: 1.2rem; color: var(--fraco); font-size: 0.9rem; }
+      .passos li { margin-bottom: 0.4rem; }
+      .aviso {
+        margin-top: 1.5rem;
+        padding: 0.85rem 1rem;
+        border-left: 3px solid var(--marca);
+        background: #1a1a20;
+        border-radius: 0 9px 9px 0;
+        color: var(--fraco);
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Segredos do painel</h1>
+      <p class="sub">
+        Gera aqui, no seu navegador, os dois valores que você precisa cadastrar
+        na Cloudflare. Nada sai deste computador.
+      </p>
+
+      <h2>1. ADMIN_SENHA_HASH</h2>
+
+      <div class="caixa">
+        <form id="forma">
+          <label for="senha">Escolha a senha (mínimo 10 caracteres)</label>
+          <input id="senha" type="password" autocomplete="new-password" autofocus />
+
+          <label for="confere">Repita a senha</label>
+          <input id="confere" type="password" autocomplete="new-password" />
+
+          <button type="submit" id="botao">Gerar o hash</button>
+        </form>
+
+        <p class="recado" id="recado" role="status" aria-live="polite"></p>
+
+        <div class="saida" id="saida">
+          <label for="hash">Copie esta linha inteira:</label>
+          <code id="hash"></code>
+        </div>
+      </div>
+
+      <h2>2. SESSAO_SEGREDO</h2>
+      <p class="sub">
+        Só serve para assinar o cookie da sessão. Não precisa decorar: gere,
+        cadastre e esqueça.
+      </p>
+
+      <div class="caixa">
+        <button type="button" id="botaoSegredo">Gerar um segredo novo</button>
+
+        <div class="saida" id="saidaSegredo">
+          <label for="segredo">Copie esta linha inteira:</label>
+          <code id="segredo"></code>
+        </div>
+      </div>
+
+      <ol class="passos">
+        <li>Abra o painel da Cloudflare, no Worker <strong>site-davi-aulabateria</strong>.</li>
+        <li>Vá em <strong>Settings → Variables and Secrets</strong>.</li>
+        <li>
+          Adicione <strong>ADMIN_USUARIO</strong> (o nome de usuário que você
+          escolher), <strong>ADMIN_SENHA_HASH</strong> e
+          <strong>SESSAO_SEGREDO</strong> — os três do tipo
+          <strong>Secret</strong>, nunca <em>Text</em>.
+        </li>
+        <li>Clique em <strong>Deploy</strong> para os segredos valerem.</li>
+      </ol>
+
+      <p class="aviso">
+        A senha não sai deste computador: a conta é feita aqui no navegador e
+        esta página não envia nada para lugar nenhum. Do hash não dá para voltar
+        à senha — então guarde a senha num lugar seguro, porque ela não pode ser
+        recuperada, só trocada. Trocar o <strong>SESSAO_SEGREDO</strong>, por
+        sua vez, derruba todas as sessões abertas: é assim que se expulsa
+        alguém sem mexer na senha.
+      </p>
+    </main>
+
+    <script>
+      // Mesma receita do worker/auth.js. Se um dia mudar lá, muda aqui também.
+      const ITERACOES = 210000;
+
+      function paraB64url(bytes) {
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      async function gerarHashSenha(senha) {
+        const sal = crypto.getRandomValues(new Uint8Array(16));
+        const chave = await crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(senha),
+          "PBKDF2",
+          false,
+          ["deriveBits"]
+        );
+        const bits = await crypto.subtle.deriveBits(
+          { name: "PBKDF2", hash: "SHA-256", salt: sal, iterations: ITERACOES },
+          chave,
+          256
+        );
+        const hash = new Uint8Array(bits);
+        return ["pbkdf2", ITERACOES, paraB64url(sal), paraB64url(hash)].join("$");
+      }
+
+      const forma = document.getElementById("forma");
+      const recado = document.getElementById("recado");
+      const saida = document.getElementById("saida");
+      const botao = document.getElementById("botao");
+
+      function avisar(texto, erro) {
+        recado.textContent = texto;
+        recado.classList.toggle("erro", !!erro);
+      }
+
+      forma.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const senha = document.getElementById("senha").value;
+        const confere = document.getElementById("confere").value;
+
+        saida.classList.remove("aparece");
+
+        if (senha.length < 10) return avisar("Escolha uma senha com pelo menos 10 caracteres.", true);
+        if (senha !== confere) return avisar("As duas senhas não são iguais.", true);
+
+        botao.disabled = true;
+        avisar("Calculando… leva um instante, de propósito.");
+
+        try {
+          document.getElementById("hash").textContent = await gerarHashSenha(senha);
+          saida.classList.add("aparece");
+          avisar("Pronto. A senha em si não ficou guardada em lugar nenhum.");
+        } catch (e) {
+          avisar("Não deu para gerar aqui: " + e.message, true);
+        } finally {
+          botao.disabled = false;
+        }
+      });
+
+      // 32 bytes de aleatoriedade do próprio sistema operacional. Não é a mesma
+      // coisa que Math.random(), que é previsível e não serve para segredo.
+      document.getElementById("botaoSegredo").addEventListener("click", () => {
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        document.getElementById("segredo").textContent = paraB64url(bytes);
+        document.getElementById("saidaSegredo").classList.add("aparece");
+      });
+
+      // Sem crypto.subtle o navegador não serve: avisa logo, em vez de falhar no clique.
+      if (!window.crypto || !crypto.subtle) {
+        botao.disabled = true;
+        avisar("Este navegador não oferece as funções de criptografia necessárias.", true);
+      }
+    </script>
+  </body>
+</html>
