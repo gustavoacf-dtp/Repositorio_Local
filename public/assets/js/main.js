@@ -6,65 +6,43 @@
   "use strict";
 
   /* ======================================================================
-     CONFIGURAÇÃO — os dois pontos que você pode querer ajustar
+     CONTEÚDO
      ====================================================================== */
 
-  /* 1) Vídeos da galeria.
-        Coloque os arquivos em assets/video/ e liste-os aqui.
-        Um vídeo que não existir é removido da página automaticamente,
-        então pode deixar entradas sobrando sem quebrar nada.
-        'capa' é opcional (imagem mostrada antes de dar play). */
-  var VIDEOS = [
-    {
-      youtubeId: "qdHYyRxoMDw",
-      titulo: "Águas Profundas",
-      capa: "assets/img/video-aguasprofundas.jpg",
-    },
-    {
-      youtubeId: "bovI_Hq5uT8",
-      titulo: "Deus não está morto",
-      capa: "assets/img/video-deusnaoestamorto.jpg",
-    },
-    {
-      youtubeId: "PtSBfqbsg10",
-      titulo: "Lion And The Lamb",
-      capa: "assets/img/video-lionthelamb.jpg",
-    },
-  ];
+  /* As listas de vídeo agora moram no banco e são editadas pelo painel em
+     /admin. O servidor entrega o que está lá dentro do bloco #dados-site, e
+     este trecho só lê. Abrindo o index.html direto do disco, sem o servidor,
+     o bloco vem vazio e valem as listas de reserva abaixo — assim a página
+     continua funcionando fora do ar, para conferir layout. */
+  function dadosDoServidor() {
+    try {
+      var el = document.getElementById("dados-site");
+      return (el && JSON.parse(el.textContent || "{}")) || {};
+    } catch (e) {
+      return {};
+    }
+  }
 
-  /* 2) Depoimentos de alunos (seção "Depoimentos").
-        Mesmos campos da lista acima. O 'youtubeId' é o que aparece no
-        endereço do vídeo, depois de "watch?v=" ou de "/shorts/".
-        'nome' e 'detalhe' viram a legenda embaixo do card
-        (ex.: Renata Lima / aluna). 'capa' é opcional: sem ela o site usa a
-        miniatura do próprio YouTube.
-        Enquanto esta lista estiver vazia, a seção inteira e o link dela
-        somem da página — nada de "em breve" no ar.
+  var DADOS = dadosDoServidor();
 
-        Exemplo de como preencher:
-          { youtubeId: "AbCdEf12345", nome: "Renata Lima", detalhe: "aluna" },
-          { youtubeId: "GhIjKl67890", nome: "Bruna", detalhe: "aluna em Bauru" },
-  */
-  var DEPOIMENTOS = [
-    {
-      youtubeId: "zjpFmuhlcls",
-      nome: "Bruno Cesar",
-      detalhe: "😱 Tá evoluindo absurdamente rápido. Mandando muito!!!",
-    },
-    {
-      youtubeId: "y3tL_Of8ycE",
-      nome: "Lorhanye",
-      detalhe: "😍 Primeira aula da Lorhanye",
-    },
-  ];
+  function listaDeVideos(secao, reserva) {
+    var doServidor = DADOS.videos && DADOS.videos[secao];
+    return doServidor && doServidor.length ? doServidor : reserva;
+  }
 
-  /* 3) Envio do formulário.
-        - Deixando FORMSPREE vazio, o site abre o e-mail do aluno com a
-          mensagem já pronta para daviwrrf@gmail.com (funciona sem cadastro).
-        - Preenchendo com o endpoint do Formspree (https://formspree.io —
-          conta gratuita, cadastrar o e-mail daviwrrf@gmail.com), o envio
-          acontece em segundo plano, sem abrir nada.
-          Exemplo: 'https://formspree.io/f/abcdwxyz' */
+  var VIDEOS = listaDeVideos("galeria", [
+    { youtubeId: "qdHYyRxoMDw", nome: "Águas Profundas", capa: "assets/img/video-aguasprofundas.jpg" },
+    { youtubeId: "bovI_Hq5uT8", nome: "Deus não está morto", capa: "assets/img/video-deusnaoestamorto.jpg" },
+    { youtubeId: "PtSBfqbsg10", nome: "Lion And The Lamb", capa: "assets/img/video-lionthelamb.jpg" },
+  ]);
+
+  var DEPOIMENTOS = listaDeVideos("alunos", [
+    { youtubeId: "zjpFmuhlcls", nome: "Bruno Cesar", detalhe: "😱 Tá evoluindo absurdamente rápido. Mandando muito!!!" },
+    { youtubeId: "y3tL_Of8ycE", nome: "Lorhanye", detalhe: "😍 Primeira aula da Lorhanye" },
+  ]);
+
+  /* Envio do formulário: o Formspree manda para daviwrrf@gmail.com em segundo
+     plano. Vazio, o site abre o e-mail do visitante com a mensagem pronta. */
   var FORMSPREE = "https://formspree.io/f/mppwavva";
   var EMAIL_DESTINO = "daviwrrf@gmail.com";
 

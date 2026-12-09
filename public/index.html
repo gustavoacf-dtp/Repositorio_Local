@@ -74,6 +74,7 @@
               <a
                 class="btn btn-sm btn-whats"
                 href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+                data-cms-whats
                 target="_blank"
                 rel="noopener"
               >
@@ -114,6 +115,7 @@
               <a
                 class="btn btn-whats btn-lg"
                 href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+                data-cms-whats
                 target="_blank"
                 rel="noopener"
               >
@@ -184,31 +186,14 @@
           </figure>
 
           <div class="reveal">
-            <p class="eyebrow">Sobre mim</p>
-            <h2>Minha jornada na bateria</h2>
+            <p class="eyebrow" data-cms="sobre.eyebrow">Sobre mim</p>
+            <h2 data-cms="sobre.titulo">Minha jornada na bateria</h2>
             <!--<p class="subtitulo">
               Talento com disciplina .
             </p>-->
 
-            <p>Fala, batera! Tranquilo?</p>
-            <p>
-              Meu nome é Davi Ramos, tenho 16 anos, e criei este espaço para
-              compartilhar com você a minha caminhada na bateria. Aqui, o foco é
-              evolução de verdade: com treinos simples, groove direto ao ponto e
-              dedicação diária.
-            </p>
-            <p>
-              Tudo o que faço e conquisto na música é para a honra e glória de
-              Deus. Foi Ele quem me deu esse dom, e sinto que meu papel é usar a
-              música como um instrumento para alcançar, inspirar e abençoar a
-              vida de mais pessoas a cada batida.
-            </p>
-            <p>
-              Se você está começando do absoluto zero, já toca na igreja e quer
-              evoluir o seu ministério, ou simplesmente quer destravar a sua
-              técnica na prática e sem complicação, você está no lugar certo!
-            </p>
-            <p class="destaque">Vamos juntos nessa caminhada?</p>
+            <div data-cms-lista="sobre-paragrafos"><p>Fala, batera! Tranquilo?</p></div>
+            <p class="destaque" data-cms="sobre.destaque">Vamos juntos nessa caminhada?</p>
           </div>
         </div>
       </section>
@@ -217,15 +202,15 @@
       <section class="section section-alt" id="aulas">
         <div class="container">
           <header class="section-head reveal">
-            <p class="eyebrow">Aulas de bateria</p>
+            <p class="eyebrow" data-cms="aulas.eyebrow">Aulas de bateria</p>
             <!--<h2>Do primeiro groove ao seu ministério</h2>-->
-            <p class="section-sub">
+            <p class="section-sub" data-cms="aulas.sub">
               Aulas <strong>exclusivamente presenciais</strong>, para quem mora
               em Brasília e entorno.
             </p>
           </header>
 
-          <div class="cards">
+          <div class="cards" data-cms-lista="aulas-cards">
             <article class="card nivel reveal">
               <span class="nivel-tag">Nível 1</span>
               <h3>Iniciante</h3>
@@ -270,8 +255,10 @@
           <aside class="aviso-valores reveal">
             <span class="aviso-ico" aria-hidden="true">💬</span>
             <div>
-              <h3>Consulte condições e valores personalizados</h3>
-              <p>
+              <h3 data-cms="aulas.aviso.titulo">
+                Consulte condições e valores personalizados
+              </h3>
+              <p data-cms="aulas.aviso.texto">
                 Os valores são combinados diretamente entre professor e aluno,
                 de acordo com a frequência e os seus objetivos. Me chame no
                 WhatsApp que conversamos sem compromisso.
@@ -280,9 +267,10 @@
             <a
               class="btn btn-whats"
               href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+              data-cms-whats
               target="_blank"
               rel="noopener"
-              >Combinar valores</a
+              ><span data-cms="aulas.aviso.botao">Combinar valores</span></a
             >
           </aside>
         </div>
@@ -292,8 +280,10 @@
       <section class="section" id="depoimentos">
         <div class="container">
           <header class="section-head reveal">
-            <p class="eyebrow">HISTÓRIAS REAIS, EVOLUÇÃO REAL</p>
-            <p class="section-sub">
+            <p class="eyebrow" data-cms="alunos.eyebrow">
+              HISTÓRIAS REAIS, EVOLUÇÃO REAL
+            </p>
+            <p class="section-sub" data-cms="alunos.sub">
               Conheça a evolução dos meus alunos e descubra como você também
               pode transformar sua vontade de tocar bateria em realidade.
             </p>
@@ -308,12 +298,15 @@
           </div>
 
           <div class="depo-cta reveal">
-            <h3>QUER APRENDER BATERIA?</h3>
-            <p>Dê o primeiro passo. Eu te ajudo com os próximos.</p>
+            <h3 data-cms="alunos.cta.titulo">QUER APRENDER BATERIA?</h3>
+            <p data-cms="alunos.cta.texto">
+              Dê o primeiro passo. Eu te ajudo com os próximos.
+            </p>
             <div class="depo-cta-acoes">
               <a
                 class="btn btn-whats btn-lg"
                 href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+                data-cms-whats
                 target="_blank"
                 rel="noopener"
               >
@@ -322,10 +315,10 @@
                     d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1c.2-.2.4-.2.6-.1l2 1c.3.1.5.2.5.4.1.1.1.7-.1 1.4Z"
                   />
                 </svg>
-                Falar no WhatsApp
+                <span data-cms="alunos.cta.botaoWhats">Falar no WhatsApp</span>
               </a>
               <a class="btn btn-ghost btn-lg" href="#contato">
-                Deixar meu recado
+                <span data-cms="alunos.cta.botaoForm">Deixar meu recado</span>
               </a>
             </div>
           </div>
@@ -336,9 +329,11 @@
       <section class="section" id="videos">
         <div class="container">
           <header class="section-head reveal">
-            <p class="eyebrow">Galeria</p>
+            <p class="eyebrow" data-cms="galeria.eyebrow">Galeria</p>
             <!--<h2>Me vendo tocar</h2>-->
-            <p class="section-sub">Veja alguns vídeos já publicados.</p>
+            <p class="section-sub" data-cms="galeria.sub">
+              Veja alguns vídeos já publicados.
+            </p>
           </header>
 
           <div class="video-grid" id="videoGrid">
@@ -357,10 +352,11 @@
             <a
               class="btn btn-ghost"
               href="https://www.youtube.com/@justdrumsDaviRamos/videos"
+              data-cms-attr="href:galeria.canalUrl"
               target="_blank"
               rel="noopener"
             >
-              Ver mais no YouTube
+              <span data-cms="galeria.botaoCanal">Ver mais no YouTube</span>
             </a>
           </div>
         </div>
@@ -370,9 +366,9 @@
       <section class="section section-alt" id="redes">
         <div class="container narrow center">
           <header class="section-head center reveal">
-            <p class="eyebrow">Redes sociais</p>
-            <h2>Acompanhe a minha caminhada</h2>
-            <p class="section-sub">
+            <p class="eyebrow" data-cms="redes.eyebrow">Redes sociais</p>
+            <h2 data-cms="redes.titulo">Acompanhe a minha caminhada</h2>
+            <p class="section-sub" data-cms="redes.sub">
               Conteúdo novo de bateria, atualizações e treinos.
             </p>
           </header>
@@ -380,7 +376,8 @@
           <div class="redes">
             <a
               class="rede rede-yt reveal"
-              href="http://www.youtube.com/@justdrumsDaviRamos"
+              href="https://www.youtube.com/@justdrumsDaviRamos"
+              data-cms-attr="href:redes.youtube.url"
               target="_blank"
               rel="noopener"
             >
@@ -390,8 +387,8 @@
                 />
               </svg>
               <span class="rede-txt">
-                <strong>Me siga no YouTube</strong>
-                <small>@justdrumsDaviRamos</small>
+                <strong data-cms="redes.youtube.titulo">Me siga no YouTube</strong>
+                <small data-cms="redes.youtube.handle">@justdrumsDaviRamos</small>
               </span>
               <span class="rede-seta" aria-hidden="true">→</span>
             </a>
@@ -399,6 +396,7 @@
             <a
               class="rede rede-ig reveal"
               href="https://www.instagram.com/daviramosdrums/"
+              data-cms-attr="href:redes.instagram.url"
               target="_blank"
               rel="noopener"
             >
@@ -408,8 +406,8 @@
                 />
               </svg>
               <span class="rede-txt">
-                <strong>Me siga no Instagram</strong>
-                <small>@daviramosdrums</small>
+                <strong data-cms="redes.instagram.titulo">Me siga no Instagram</strong>
+                <small data-cms="redes.instagram.handle">@daviramosdrums</small>
               </span>
               <span class="rede-seta" aria-hidden="true">→</span>
             </a>
@@ -421,9 +419,9 @@
       <section class="section" id="contato">
         <div class="container grid-2">
           <div class="reveal">
-            <p class="eyebrow">Contato</p>
-            <h2>Bora começar?</h2>
-            <p>
+            <p class="eyebrow" data-cms="contato.eyebrow">Contato</p>
+            <h2 data-cms="contato.titulo">Bora começar?</h2>
+            <p data-cms="contato.texto">
               O jeito mais rápido é me chamar no WhatsApp. Se preferir, deixe
               seus dados no formulário que eu entro em contato com você.
             </p>
@@ -431,6 +429,7 @@
             <a
               class="whats-card"
               href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+              data-cms-whats
               target="_blank"
               rel="noopener"
             >
@@ -445,11 +444,11 @@
               </svg>
               <span>
                 <!--<strong>(61) 99514-9266</strong>-->
-                <small>Chamar no WhatsApp agora</small>
+                <small data-cms="contato.whatsCard">Chamar no WhatsApp agora</small>
               </span>
             </a>
 
-            <ul class="contact-list">
+            <ul class="contact-list" data-cms-lista="contato-lista">
               <li>
                 <span aria-hidden="true">📍</span> Aulas presenciais somente
                 para quem mora em Brasília e entorno
@@ -466,7 +465,9 @@
           </div>
 
           <form class="form reveal" id="formContato" novalidate>
-            <h3 class="form-titulo">Tenho interesse nas aulas</h3>
+            <h3 class="form-titulo" data-cms="contato.formTitulo">
+              Tenho interesse nas aulas
+            </h3>
 
             <div class="campos-2">
               <div class="field">
@@ -640,7 +641,8 @@
         <ul class="footer-redes">
           <li>
             <a
-              href="http://www.youtube.com/@justdrumsDaviRamos"
+              href="https://www.youtube.com/@justdrumsDaviRamos"
+              data-cms-attr="href:redes.youtube.url"
               target="_blank"
               rel="noopener"
               aria-label="YouTube"
@@ -667,6 +669,7 @@
           <li>
             <a
               href="https://wa.me/5561995149266"
+              data-cms-whats
               target="_blank"
               rel="noopener"
               aria-label="WhatsApp"
@@ -689,6 +692,7 @@
     <a
       class="whats-float"
       href="https://wa.me/5561995149266?text=Ol%C3%A1%20Davi,%20gostaria%20de%20saber%20mais%20sobre%20as%20aulas%20de%20bateria!"
+      data-cms-whats
       target="_blank"
       rel="noopener"
       aria-label="Falar no WhatsApp"
@@ -700,6 +704,7 @@
       </svg>
     </a>
 
+    <script id="dados-site" type="application/json">{}</script>
     <script src="assets/js/main.js" defer></script>
   </body>
 </html>

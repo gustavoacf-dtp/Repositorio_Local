@@ -9,8 +9,24 @@
   // arte original da logo ficam fora, de propósito.
   "assets": {
     "directory": "public",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+
+    // Sem isto, a Cloudflare entrega o arquivo estático direto e o Worker nem
+    // é chamado — a página sairia com o texto do arquivo, não o do banco.
+    // A lista limita a chamada ao que precisa: a página e o painel. Imagens,
+    // CSS e JS continuam saindo direto, no caminho mais rápido.
+    "run_worker_first": ["/", "/index.html", "/admin", "/admin/*", "/api/*"]
   },
+
+  // Banco do conteúdo. O database_id sai do painel ao criar o banco e é o
+  // único valor daqui que muda de uma conta para outra.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "site-davi",
+      "database_id": "PREENCHER_COM_O_ID_DO_PAINEL"
+    }
+  ],
 
   "observability": { "enabled": true }
 }

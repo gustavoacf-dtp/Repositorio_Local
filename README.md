@@ -5,16 +5,25 @@ presenciais em Brasília e entorno.
 
 - **No ar:** <https://daviramosdrums.com.br> (e `www.daviramosdrums.com.br`)
 - **Repositório:** `gustavoacf-dtp/site-daviramosdrums`
-- **Stack:** HTML5 semântico + CSS nativo com variáveis + Vanilla JS.
-  Sem dependências, sem build, sem back-end.
+- **Stack:** HTML5 semântico + CSS nativo com variáveis + Vanilla JS na
+  página; um Worker da Cloudflare e um banco D1 por trás, para o conteúdo ser
+  editável sem mexer em código. Sem framework e sem build.
 
 ## Como rodar localmente
 
-Abra o `index.html` direto no navegador. Para testar com servidor local:
+A página sozinha ainda abre direto: basta abrir `public/index.html` no
+navegador. Ela usa as listas de reserva do `main.js` e serve para conferir
+layout.
+
+Para rodar o site de verdade, com Worker e banco:
 
 ```bash
-python -m http.server 8000   # http://localhost:8000
+npx wrangler dev --local     # http://localhost:8787
 ```
+
+O `--local` roda tudo na sua máquina, com um banco D1 próprio, sem tocar no
+que está no ar. Na primeira vez o banco é criado e carregado sozinho com o
+conteúdo que está em `worker/conteudo-padrao.js`.
 
 ## Publicação
 
@@ -23,86 +32,62 @@ que está conectado a este repositório. **Todo push na `main` dispara um deploy
 automático** — acompanhe em Workers e Pages → site-davi-aulabateria →
 Implantações.
 
+A configuração mora em `wrangler.jsonc`. Dois pontos dela importam:
+
+- `assets.directory` é `public/`: **só o que está nessa pasta vai para o ar.**
+  O código do Worker, o README e a arte original da logo ficam de fora por
+  construção.
+- `assets.run_worker_first` lista os caminhos que passam pelo Worker. Sem essa
+  lista a Cloudflare entrega o arquivo estático direto e o Worker nem é
+  chamado — a página sairia com o texto do arquivo em vez do texto do banco.
+  Imagens, CSS e JS continuam saindo direto, pelo caminho mais rápido.
+
 O domínio está registrado no registro.br, com o DNS delegado à Cloudflare. O
 apex e o `www` estão configurados como **domínio personalizado** (tipo
 Produção) na aba Domínios do worker, cada um com seu certificado emitido
 automaticamente.
 
-## Galeria de vídeos
+## Onde mora o conteúdo
 
-Os vídeos ficam na constante `VIDEOS`, no topo de `assets/js/main.js`:
+O texto do site **não está mais escrito no HTML**. Ele vem do banco D1 e é
+aplicado sobre a página pelo Worker, no servidor — o HTML chega pronto, sem
+piscar o texto antigo e sem prejudicar o Google.
 
-```js
-var VIDEOS = [
-  {
-    youtubeId: "qdHYyRxoMDw",
-    titulo: "Águas Profundas",
-    capa: "assets/img/video-aguasprofundas.jpg",
-  },
-];
-```
+- `worker/conteudo-padrao.js` — o conteúdo como ele era. Serve de carga
+  inicial do banco e de reserva: se o banco falhar, o site fica no ar com esse
+  texto em vez de aparecer vazio.
+- `worker/db.js` — as três tabelas (`conteudo`, `videos`, `avisos`), a criação
+  e a carga inicial, que acontecem sozinhas na primeira visita.
+- `worker/render.js` — aplica o conteúdo sobre o HTML.
 
-| Campo | Observação |
+No `public/index.html`, os pontos editáveis são marcados por atributo:
+
+| Marca | O que faz |
 |---|---|
-| `youtubeId` | só o ID do vídeo, não a URL inteira. Em `youtu.be/qdHYyRxoMDw`, o ID é `qdHYyRxoMDw` |
-| `titulo` | legenda abaixo do vídeo e título acessível do player |
-| `capa` | imagem exibida antes do play. Se omitida, usa a miniatura do próprio YouTube |
+| `data-cms="sobre.titulo"` | troca o texto de dentro do elemento |
+| `data-cms-lista="aulas-cards"` | redesenha a lista inteira |
+| `data-cms-attr="href:redes.youtube.url"` | troca um atributo |
+| `data-cms-whats` | monta o endereço do WhatsApp a partir do número e da mensagem |
+| `id="dados-site"` | recebe o JSON dos vídeos, que o `main.js` lê |
 
-Cada card mostra a capa com um botão de play, e **o player do YouTube só é
-carregado quando a pessoa clica**. Sem isso a página abriria baixando três
-players de uma vez. Apenas um vídeo toca por vez: ao abrir outro, o anterior
-volta para a capa. Para adicionar um vídeo, basta acrescentar um objeto à
-lista.
+**Nada do que vem do banco é tratado como HTML.** Tudo sai escapado, e o único
+enfeite aceito nos textos é `**negrito**`. Assim o painel não consegue, nem por
+engano, injetar script na página pública.
 
-O código também aceita vídeo hospedado no próprio site, trocando `youtubeId`
-por `arquivo: "assets/video/nome.mp4"`. Nesse caso a proporção real do arquivo
-é detectada sozinha, o `capa` vira a imagem de pôster e um arquivo inexistente
-some da página sem deixar card quebrado. Hoje nenhum vídeo é servido assim — a pasta `assets/video/` está vazia de propósito, para não
-pesar o deploy.
+### Vídeos
 
-## Depoimentos de alunos
-
-Seção própria, logo depois de Redes Sociais, com os vídeos em que os alunos
-contam a experiência e mostram a evolução. Funciona com o mesmo mecanismo da
-galeria — capa primeiro, player do YouTube só no clique — mas em pé (9/16), no
-formato dos Shorts.
-
-A lista fica em `assets/js/main.js`:
-
-```js
-var DEPOIMENTOS = [
-  { youtubeId: "AbCdEf12345", nome: "Renata Lima", detalhe: "aluna" },
-  { youtubeId: "GhIjKl67890", nome: "Bruna", detalhe: "aluna em Bauru" },
-];
-```
-
-| Campo | Observação |
-|---|---|
-| `youtubeId` | o ID do vídeo. Em `youtube.com/shorts/AbCdEf12345`, o ID é `AbCdEf12345` |
-| `nome` | linha de cima da legenda, em destaque |
-| `detalhe` | linha de baixo, em cinza (ex.: `aluna em Bauru`). Opcional |
-| `capa` | opcional; sem ela o site usa a miniatura do próprio YouTube |
-
-Sem `capa`, o site tenta a miniatura `oardefault` primeiro — é a única que o
-YouTube serve na proporção original do vídeo, o que num Short em pé evita a
-imagem cortada. Se o vídeo não tiver essa versão, cai para `maxresdefault` e
-depois para `hqdefault`, ambas 16/9. Se o enquadramento de algum depoimento
-ficar estranho, aponte `capa` para um arquivo em `assets/img/` e o problema
-acaba.
-
-**Enquanto `DEPOIMENTOS` estiver vazia, a seção inteira e os dois links para ela
-(menu e rodapé) somem da página.** É proposital: melhor não existir do que
-anunciar "em breve". Assim que o primeiro vídeo entrar na lista, tudo reaparece
-sozinho, sem mexer em HTML.
-
-No fim da seção há o convite **"Venha aprender bateria"**, com os botões
-_Falar no WhatsApp_ (abre a conversa já com a mensagem pronta) e _Deixar meu
-recado_ (desce até o formulário de contato).
+As duas galerias (Meus alunos e Vídeos) são montadas no navegador pela mesma
+função `montarGaleria`, a partir do JSON que o Worker injeta. Cada card mostra
+a capa com um botão de play e **o player do YouTube só é carregado no clique**;
+apenas um vídeo toca por vez. Sem capa própria, o site tenta a miniatura
+`oardefault` primeiro — a única que o YouTube serve na proporção original, o
+que num vídeo em pé evita a imagem cortada — e cai para `maxresdefault` e
+`hqdefault` depois.
 
 ## Formulário de interesse
 
 O envio vai para **daviwrrf@gmail.com** pelo [Formspree](https://formspree.io),
-já configurado na constante `FORMSPREE` de `assets/js/main.js`. O envio
+já configurado na constante `FORMSPREE` de `public/assets/js/main.js`. O envio
 acontece em segundo plano, sem abrir o cliente de e-mail do visitante.
 
 Deixando `FORMSPREE` como string vazia, o site volta ao modo alternativo: monta
@@ -128,7 +113,7 @@ Nos dois casos a confirmação exibida é a mesma:
 
 - WhatsApp: **(61) 99514-9266** — `https://wa.me/5561995149266` com mensagem pronta
 - E-mail do professor: **daviwrrf@gmail.com**
-- YouTube: [Just Drums Davi Ramos](http://www.youtube.com/@justdrumsDaviRamos)
+- YouTube: [Just Drums Davi Ramos](https://www.youtube.com/@justdrumsDaviRamos)
 - Instagram: [@daviramosdrums](https://www.instagram.com/daviramosdrums/)
 
 ## Identidade visual
@@ -136,22 +121,34 @@ Nos dois casos a confirmação exibida é a mesma:
 Tema escuro de alto contraste, com âmbar (`#f2b53c`) como cor de marca e verde
 do WhatsApp nas ações de contato.
 
-Toda a paleta está no `:root` de `assets/css/styles.css`. Quando a paleta
+Toda a paleta está no `:root` de `public/assets/css/styles.css`. Quando a paleta
 oficial da logo estiver definida, mudar `--accent` e as superfícies ali reflete
 no site inteiro.
 
 ## Estrutura
 
 ```
-index.html              página única
-assets/css/styles.css   estilos e variáveis de tema
-assets/js/main.js       config (VIDEOS, FORMSPREE), menu, galeria e formulário
-assets/img/             fotos e capas
-assets/video/           vazia (vídeos estão no YouTube)
+public/                      TUDO o que vai para o ar, e só isso
+  index.html                 página única, com os pontos editáveis marcados
+  assets/css/styles.css      estilos e variáveis de tema
+  assets/js/main.js          menu, galerias e formulário
+  assets/img/                fotos e capas
+  assets/video/              vazia (os vídeos estão no YouTube)
+
+worker/                      o que roda no servidor, nunca servido ao visitante
+  index.js                   porta de entrada
+  db.js                      tabelas, carga inicial e leitura
+  render.js                  aplica o conteúdo sobre o HTML
+  conteudo-padrao.js         o texto do site, e a reserva se o banco falhar
+
+arte/logo-original.png       arte da logo em alta, fora do site
+wrangler.jsonc               configuração do Worker e do banco
 ```
 
-Seções da página: cabeçalho, hero, sobre mim, aulas, galeria de vídeos, redes
-sociais, depoimentos de alunos, contato e rodapé.
+Seções da página, nesta ordem: cabeçalho, hero, sobre mim, aulas, meus alunos,
+vídeos, redes sociais, contato e rodapé. **A ordem do menu segue a da página** —
+se mexer numa, mexa na outra, senão o clique pula para trás e o destaque do
+menu durante a rolagem sai trocado.
 
 ### Imagens
 
@@ -162,12 +159,13 @@ custa caro ali.
 
 ### Logo
 
-`assets/img/logo.png` é usada no favicon, no cabeçalho (48×48) e no rodapé
-(40×40). O arquivo está em 256×256 e 109 KB — já cobre telas de alta densidade
-com folga. A arte original em 2048×2048 ficou em `assets/img/logo-original.png`
-para impressão e redes sociais; ela não é referenciada por nenhuma página.
+`public/assets/img/logo.png` é usada no favicon, no cabeçalho (48×48) e no
+rodapé (40×40). O arquivo está em 256×256 e 109 KB — já cobre telas de alta
+densidade com folga. A arte original em 2048×2048 ficou em
+`arte/logo-original.png`, fora de `public/`, para impressão e redes sociais:
+ela existe no repositório mas não é publicada.
 Se for trocar a logo, redimensione antes de commitar: a versão original pesava
 7,9 MB, quinze vezes mais que todo o resto das imagens do site somado.
 
-Se o arquivo faltar, o `index.html` degrada de propósito — o favicon não carrega
+Se o arquivo faltar, a página degrada de propósito — o favicon não carrega
 e no lugar da marca aparece o nome escrito "JustDrums", sem quebrar o layout.
