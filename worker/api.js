@@ -81,8 +81,20 @@ async function entrar(request, env, url) {
   }
 
   const { ADMIN_USUARIO, ADMIN_SENHA_HASH, SESSAO_SEGREDO } = env;
-  if (!ADMIN_USUARIO || !ADMIN_SENHA_HASH || !SESSAO_SEGREDO) {
-    return erro('O painel ainda não foi configurado no servidor (usuário, senha e segredo da sessão).', 503);
+
+  // Dizer QUAIS faltam poupa muita adivinhação na hora de configurar. Os nomes
+  // das variáveis não são segredo — os valores é que são, e esses não saem
+  // daqui. A mensagem só aparece enquanto o painel não estiver configurado.
+  const faltando = [
+    ['ADMIN_USUARIO', ADMIN_USUARIO],
+    ['ADMIN_SENHA_HASH', ADMIN_SENHA_HASH],
+    ['SESSAO_SEGREDO', SESSAO_SEGREDO],
+  ]
+    .filter(([, valor]) => !valor)
+    .map(([nome]) => nome);
+
+  if (faltando.length) {
+    return erro(`O painel ainda não foi configurado no servidor. Falta cadastrar: ${faltando.join(', ')}.`, 503);
   }
 
   let corpo;
