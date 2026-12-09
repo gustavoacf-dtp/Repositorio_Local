@@ -12,7 +12,14 @@
  *    resposta, quantos caracteres bateram.
  */
 
-const ITERACOES = 210000;
+// O runtime da Cloudflare recusa mais do que isto, com a mensagem
+// "Pbkdf2 failed: iteration counts above 100000 are not supported".
+// É menos do que o OWASP recomenda hoje para PBKDF2-SHA256, mas é o teto da
+// plataforma — e aqui ele vem acompanhado de sal próprio por senha e de uma
+// trava de cinco tentativas por quinze minutos, que é o que de fato segura
+// um ataque de adivinhação contra um painel de um usuário só.
+const MAX_ITERACOES = 100000;
+const ITERACOES = MAX_ITERACOES;
 const VALIDADE_SESSAO_S = 8 * 60 * 60; // 8 horas
 const JANELA_TENTATIVAS_MIN = 15;
 const MAX_TENTATIVAS = 5;
@@ -71,13 +78,27 @@ function limpar(valor) {
   return String(valor ?? '').replace(/\s+/g, '');
 }
 
-export function pareceHash(guardado) {
+export function problemaDoHash(guardado) {
   const partes = limpar(guardado).split('$');
-  if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
+  if (partes.length !== 4 || partes[0] !== 'pbkdf2') {
+    return 'não está no formato esperado — provavelmente foi colado incompleto';
+  }
   const iteracoes = Number(partes[1]);
-  if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;
+  if (!Number.isInteger(iteracoes) || iteracoes < 10000) {
+    return 'tem um número de iterações inválido';
+  }
+  if (iteracoes > MAX_ITERACOES) {
+    return `foi gerado com ${iteracoes} iterações, acima das ${MAX_ITERACOES} que este servidor aceita — gere o hash de novo`;
+  }
   // Sal de 16 bytes e hash de 32 bytes, em base64url: 22 e 43 caracteres.
-  return /^[A-Za-z0-9_-]{22}$/.test(partes[2]) && /^[A-Za-z0-9_-]{43}$/.test(partes[3]);
+  if (!/^[A-Za-z0-9_-]{22}$/.test(partes[2]) || !/^[A-Za-z0-9_-]{43}$/.test(partes[3])) {
+    return 'está truncado — falta parte da linha';
+  }
+  return null;
+}
+
+export function pareceHash(guardado) {
+  return problemaDoHash(guardado) === null;
 }
 
 export async function conferirSenha(senha, guardado) {
@@ -85,12 +106,22 @@ export async function conferirSenha(senha, guardado) {
   if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
   const iteracoes = Number(partes[1]);
   if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;
+
+  let sal;
+  let esperado;
   try {
-    const hash = await derivar(senha, deB64url(partes[2]), iteracoes);
-    return iguaisEmTempoConstante(hash, deB64url(partes[3]));
+    sal = deB64url(partes[2]);
+    esperado = deB64url(partes[3]);
   } catch {
-    return false;
+    return false; // valor corrompido: isso sim é "não confere"
   }
+
+  // Daqui para a frente, erro é falha do servidor, não senha errada, e por
+  // isso sobe em vez de virar `false`. Engolir esta exceção já escondeu uma
+  // vez um limite da plataforma, e o sintoma foi um login que recusava a
+  // senha certa sem dar nenhuma pista.
+  const hash = await derivar(senha, sal, iteracoes);
+  return iguaisEmTempoConstante(hash, esperado);
 }
 
 /* ------------------------------------------------------------ sessão */

@@ -104,9 +104,15 @@ O painel tem três abas:
 
 ### Segurança
 
-- Senha guardada só como **hash PBKDF2-HMAC-SHA256**, 210 mil iterações, com
+- Senha guardada só como **hash PBKDF2-HMAC-SHA256**, 100 mil iterações, com
   sal próprio. A senha em si não existe em lugar nenhum do repositório nem do
-  banco.
+  banco. **100 mil é o teto do runtime da Cloudflare** — acima disso ele
+  recusa com `Pbkdf2 failed: iteration counts above 100000 are not supported`.
+  É menos do que o OWASP recomenda hoje, mas o que de fato segura um ataque
+  de adivinhação contra um painel de um usuário só é a trava de cinco
+  tentativas abaixo. Se um dia trocar esse número, troque junto no
+  `scripts/gerar-senha.mjs`, no `scripts/gerar-senha.html` e gere o hash de
+  novo: o hash guarda dentro de si a contagem com que foi feito.
 - Sessão por **cookie assinado** (HMAC-SHA256), `HttpOnly`, `SameSite=Strict`,
   `Secure`, válido por 8 horas.
 - **Cinco tentativas erradas pelo mesmo IP trancam o login por 15 minutos** —

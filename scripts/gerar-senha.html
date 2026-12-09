@@ -195,7 +195,9 @@
 
     <script>
       // Mesma receita do worker/auth.js. Se um dia mudar lá, muda aqui também.
-      const ITERACOES = 210000;
+      // 100 mil é o teto do runtime da Cloudflare: acima disso ele recusa com
+      // "Pbkdf2 failed: iteration counts above 100000 are not supported".
+      const ITERACOES = 100000;
 
       function paraB64url(bytes) {
         let bin = "";
