@@ -7,6 +7,7 @@
  */
 import {
   conferirSenha,
+  gerarHashSenha,
   cookieApagado,
   cookieSessao,
   criarToken,
@@ -162,10 +163,25 @@ export async function tratarApi(request, env, url) {
     const sal = String(env.ADMIN_SENHA_HASH ?? '')
       .replace(/\s+/g, '')
       .split('$')[2] ?? null;
+    // Autoteste: gera um hash de uma senha inventada aqui mesmo e confere.
+    // Nada disso tem relação com a senha de verdade. Se o PBKDF2 falhar neste
+    // runtime — por limite de iterações, por exemplo —, aparece aqui o motivo,
+    // em vez de virar um silencioso "senha não confere".
+    const autoteste = async (iteracoes) => {
+      const inventada = 'senha-inventada-para-o-autoteste';
+      try {
+        const h = await gerarHashSenha(inventada, iteracoes);
+        return { iteracoes, ok: await conferirSenha(inventada, h) };
+      } catch (e) {
+        return { iteracoes, ok: false, erro: String((e && e.message) || e) };
+      }
+    };
+
     return json({
       ADMIN_USUARIO: { tamanho: tamanho(env.ADMIN_USUARIO) },
       ADMIN_SENHA_HASH: { tamanho: tamanho(env.ADMIN_SENHA_HASH), sal },
       SESSAO_SEGREDO: { tamanho: tamanho(env.SESSAO_SEGREDO) },
+      pbkdf2: [await autoteste(210000), await autoteste(100000), await autoteste(50000)],
     });
   }
 
