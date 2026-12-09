@@ -146,6 +146,29 @@ export async function tratarApi(request, env, url) {
     return entrar(request, env, url);
   }
 
+  // TEMPORÁRIO — remover assim que o painel entrar.
+  //
+  // Serve para saber se os segredos que o painel da Cloudflare guarda são os
+  // mesmos que chegam aqui. Não devolve segredo nenhum:
+  //
+  //   - dos valores, só o comprimento;
+  //   - do hash, também o sal, que por definição não é secreto: ele é guardado
+  //     junto do hash justamente para poder ser lido, e sozinho não permite
+  //     descobrir nem conferir senha alguma.
+  //
+  // Nada aqui ajuda a adivinhar a senha, o usuário ou o segredo da sessão.
+  if (rota === 'diagnostico') {
+    const tamanho = (v) => (v == null ? null : String(v).length);
+    const sal = String(env.ADMIN_SENHA_HASH ?? '')
+      .replace(/\s+/g, '')
+      .split('$')[2] ?? null;
+    return json({
+      ADMIN_USUARIO: { tamanho: tamanho(env.ADMIN_USUARIO) },
+      ADMIN_SENHA_HASH: { tamanho: tamanho(env.ADMIN_SENHA_HASH), sal },
+      SESSAO_SEGREDO: { tamanho: tamanho(env.SESSAO_SEGREDO) },
+    });
+  }
+
   const sessao = await sessaoDe(request, env);
   if (!sessao) return erro('Entre no painel para continuar.', 401);
 
