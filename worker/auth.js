@@ -62,8 +62,17 @@ export async function gerarHashSenha(senha, iteracoes = ITERACOES) {
  * configuração que, sem esse aviso, se disfarça de "senha incorreta" e custa
  * muito tempo para descobrir. Não diz nada sobre a senha em si.
  */
+/**
+ * Tira TODO espaço em branco, não só das pontas. Um hash nunca tem espaço
+ * dentro, e copiar da tela um texto que quebrou em duas linhas pode trazer
+ * uma quebra no meio — que, sem isto, invalidaria o valor silenciosamente.
+ */
+function limpar(valor) {
+  return String(valor ?? '').replace(/\s+/g, '');
+}
+
 export function pareceHash(guardado) {
-  const partes = String(guardado ?? '').trim().split('$');
+  const partes = limpar(guardado).split('$');
   if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
   const iteracoes = Number(partes[1]);
   if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;
@@ -72,10 +81,7 @@ export function pareceHash(guardado) {
 }
 
 export async function conferirSenha(senha, guardado) {
-  // O .trim() aqui não é preciosismo: colar o hash num campo de formulário
-  // costuma levar junto um espaço ou uma quebra de linha no fim, e sem isto
-  // o login falharia para sempre dizendo apenas "senha não confere".
-  const partes = String(guardado ?? '').trim().split('$');
+  const partes = limpar(guardado).split('$');
   if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
   const iteracoes = Number(partes[1]);
   if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;

@@ -82,6 +82,22 @@
       .recado.erro { color: var(--erro); }
       .saida { margin-top: 1.4rem; display: none; }
       .saida.aparece { display: block; }
+      .linha-copia { display: flex; gap: 0.5rem; align-items: stretch; }
+      .linha-copia code { flex: 1; }
+      .copiar {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 0.6rem 0.9rem;
+        background: transparent;
+        border: 1px solid var(--linha);
+        border-radius: 9px;
+        color: var(--texto);
+        font-size: 0.85rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .copiar:hover { border-color: var(--marca); color: var(--marca); }
+      .copiar.feito { border-color: var(--marca); color: var(--marca); }
       code {
         display: block;
         padding: 0.85rem;
@@ -129,8 +145,11 @@
         <p class="recado" id="recado" role="status" aria-live="polite"></p>
 
         <div class="saida" id="saida">
-          <label for="hash">Copie esta linha inteira:</label>
-          <code id="hash"></code>
+          <label for="hash">O valor, inteiro:</label>
+          <div class="linha-copia">
+            <code id="hash"></code>
+            <button type="button" class="copiar" data-copia="hash">Copiar</button>
+          </div>
         </div>
       </div>
 
@@ -144,8 +163,11 @@
         <button type="button" id="botaoSegredo">Gerar um segredo novo</button>
 
         <div class="saida" id="saidaSegredo">
-          <label for="segredo">Copie esta linha inteira:</label>
-          <code id="segredo"></code>
+          <label for="segredo">O valor, inteiro:</label>
+          <div class="linha-copia">
+            <code id="segredo"></code>
+            <button type="button" class="copiar" data-copia="segredo">Copiar</button>
+          </div>
         </div>
       </div>
 
@@ -239,6 +261,32 @@
         const bytes = crypto.getRandomValues(new Uint8Array(32));
         document.getElementById("segredo").textContent = paraB64url(bytes);
         document.getElementById("saidaSegredo").classList.add("aparece");
+      });
+
+      // Copiar pelo botão, e não pela seleção do mouse: o valor quebra em duas
+      // linhas na tela, e uma seleção manual pode levar a quebra junto ou
+      // deixar o último pedaço de fora. O botão copia a linha exata.
+      document.querySelectorAll(".copiar").forEach((botao) => {
+        botao.addEventListener("click", async () => {
+          const texto = document.getElementById(botao.dataset.copia).textContent;
+          try {
+            await navigator.clipboard.writeText(texto);
+          } catch (e) {
+            // Alguns navegadores só liberam a área de transferência em https.
+            const campo = document.createElement("textarea");
+            campo.value = texto;
+            document.body.appendChild(campo);
+            campo.select();
+            document.execCommand("copy");
+            campo.remove();
+          }
+          botao.textContent = "Copiado";
+          botao.classList.add("feito");
+          setTimeout(() => {
+            botao.textContent = "Copiar";
+            botao.classList.remove("feito");
+          }, 2000);
+        });
       });
 
       // Sem crypto.subtle o navegador não serve: avisa logo, em vez de falhar no clique.
