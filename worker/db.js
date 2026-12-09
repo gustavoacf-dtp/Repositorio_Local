@@ -1,10 +1,11 @@
 /**
  * Banco do site (Cloudflare D1).
  *
- * Três tabelas, de propósito simples:
- *   conteudo  chave -> JSON do bloco de texto de uma seção
- *   videos    um por linha, com a seção e a ordem de exibição
- *   avisos    o comunicado que aparece ao abrir a página, com início e duração
+ * Tabelas, de propósito simples:
+ *   conteudo    chave -> JSON do bloco de texto de uma seção
+ *   videos      um por linha, com a seção e a ordem de exibição
+ *   avisos      o comunicado que aparece ao abrir a página, com início e duração
+ *   tentativas  erros de senha recentes, para travar quem fica adivinhando
  *
  * A criação das tabelas e a carga inicial acontecem sozinhas, na primeira
  * visita depois de publicar. São idempotentes: rodar de novo não duplica nada.
@@ -27,6 +28,12 @@ const ESQUEMA = [
      ordem INTEGER NOT NULL DEFAULT 0
    )`,
   `CREATE INDEX IF NOT EXISTS idx_videos_secao ON videos (secao, ordem)`,
+  `CREATE TABLE IF NOT EXISTS tentativas (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     ip TEXT NOT NULL,
+     quando TEXT NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_tentativas ON tentativas (ip, quando)`,
   `CREATE TABLE IF NOT EXISTS avisos (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      titulo TEXT NOT NULL,
@@ -145,4 +152,84 @@ export async function gravarSecao(env, chave, valor) {
   )
     .bind(chave, JSON.stringify(valor), new Date().toISOString())
     .run();
+}
+
+/* ------------------------------------------------------------ vídeos */
+
+export async function listarVideos(env) {
+  await prepararBanco(env);
+  const { results } = await env.DB.prepare('SELECT id, secao, youtube_id, nome, detalhe, capa, ordem FROM videos ORDER BY secao, ordem, id').all();
+  return results ?? [];
+}
+
+export async function incluirVideo(env, v) {
+  await prepararBanco(env);
+  const fim = await env.DB.prepare('SELECT COALESCE(MAX(ordem), -1) + 1 AS proxima FROM videos WHERE secao = ?').bind(v.secao).first();
+  const { meta } = await env.DB.prepare('INSERT INTO videos (secao, youtube_id, nome, detalhe, capa, ordem) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(v.secao, v.youtubeId, v.nome, v.detalhe, v.capa, Number(fim?.proxima ?? 0))
+    .run();
+  return meta?.last_row_id ?? null;
+}
+
+export async function alterarVideo(env, id, v) {
+  await prepararBanco(env);
+  const { meta } = await env.DB.prepare('UPDATE videos SET youtube_id = ?, nome = ?, detalhe = ?, capa = ? WHERE id = ?')
+    .bind(v.youtubeId, v.nome, v.detalhe, v.capa, id)
+    .run();
+  return (meta?.changes ?? 0) > 0;
+}
+
+export async function excluirVideo(env, id) {
+  await prepararBanco(env);
+  const { meta } = await env.DB.prepare('DELETE FROM videos WHERE id = ?').bind(id).run();
+  return (meta?.changes ?? 0) > 0;
+}
+
+/** Reordena uma seção inteira: a posição de cada id é a ordem gravada. */
+export async function reordenarVideos(env, secao, ids) {
+  await prepararBanco(env);
+  await env.DB.batch(ids.map((id, i) => env.DB.prepare('UPDATE videos SET ordem = ? WHERE id = ? AND secao = ?').bind(i, id, secao)));
+}
+
+/* ------------------------------------------------------------ avisos */
+
+export async function listarAvisos(env) {
+  await prepararBanco(env);
+  const { results } = await env.DB.prepare('SELECT id, titulo, texto, inicio, dias, ativo, criado_em FROM avisos ORDER BY id DESC').all();
+  return results ?? [];
+}
+
+export async function incluirAviso(env, a) {
+  await prepararBanco(env);
+  const { meta } = await env.DB.prepare('INSERT INTO avisos (titulo, texto, inicio, dias, ativo, criado_em) VALUES (?, ?, ?, ?, 1, ?)')
+    .bind(a.titulo, a.texto, a.inicio, a.dias, new Date().toISOString())
+    .run();
+  return meta?.last_row_id ?? null;
+}
+
+export async function ligarAviso(env, id, ativo) {
+  await prepararBanco(env);
+  const { meta } = await env.DB.prepare('UPDATE avisos SET ativo = ? WHERE id = ?').bind(ativo ? 1 : 0, id).run();
+  return (meta?.changes ?? 0) > 0;
+}
+
+export async function excluirAviso(env, id) {
+  await prepararBanco(env);
+  const { meta } = await env.DB.prepare('DELETE FROM avisos WHERE id = ?').bind(id).run();
+  return (meta?.changes ?? 0) > 0;
+}
+
+/** Só para o painel: o conteúdo cru de todas as seções. */
+export async function lerConteudoBruto(env) {
+  await prepararBanco(env);
+  const { results } = await env.DB.prepare('SELECT chave, valor FROM conteudo').all();
+  const saida = { ...CONTEUDO_PADRAO };
+  for (const linha of results ?? []) {
+    try {
+      saida[linha.chave] = JSON.parse(linha.valor);
+    } catch {
+      /* linha corrompida: fica o padrão */
+    }
+  }
+  return saida;
 }

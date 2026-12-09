@@ -1139,6 +1139,18 @@ code {
   font-size: 0.86rem;
   color: var(--text-muted);
 }
+.link-painel {
+  margin-left: 0.55rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+.link-painel:hover,
+.link-painel:focus-visible {
+  color: var(--accent);
+  opacity: 1;
+}
 
 /* ---------- botão flutuante ---------- */
 .whats-float {
@@ -1209,5 +1221,57 @@ code {
   body {
     background: #fff;
     color: #000;
+  }
+}
+
+/* ---------- aviso ao abrir o site ---------- */
+/* O HTML do aviso é injetado pelo servidor só enquanto ele está no prazo:
+   aviso vencido não chega ao navegador. Quem dispensa, não vê de novo. */
+.aviso-site {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background: rgba(5, 4, 8, 0.75);
+  backdrop-filter: blur(3px);
+}
+.aviso-site[hidden] {
+  display: none;
+}
+.aviso-caixa {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: clamp(1.4rem, 4vw, 2rem);
+  text-align: center;
+  animation: aviso-entra 0.25s var(--ease);
+}
+.aviso-caixa h2 {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+  margin-bottom: 0.6rem;
+}
+.aviso-caixa p {
+  color: var(--text-muted);
+  margin-bottom: 1.4rem;
+  white-space: pre-line;
+}
+.aviso-caixa .btn {
+  min-width: 10rem;
+}
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-caixa {
+    animation: none;
   }
 }

@@ -1,0 +1,16 @@
+# Cópia deste arquivo como .dev.vars para rodar o painel na sua máquina.
+# O .dev.vars está no .gitignore e nunca vai para o repositório.
+#
+# No ar, estes três valores são cadastrados como secrets do Worker:
+#   npx wrangler secret put ADMIN_USUARIO
+#   npx wrangler secret put ADMIN_SENHA_HASH
+#   npx wrangler secret put SESSAO_SEGREDO
+
+ADMIN_USUARIO = "davi"
+
+# Gere com: node scripts/gerar-senha.mjs  (ele pergunta a senha)
+ADMIN_SENHA_HASH = "pbkdf2$210000$...$..."
+
+# Qualquer texto longo e aleatório. Trocar este valor derruba as sessões abertas.
+# Gere um com: node -e "console.log(crypto.randomUUID()+crypto.randomUUID())"
+SESSAO_SEGREDO = "troque-por-um-texto-longo-e-aleatorio"

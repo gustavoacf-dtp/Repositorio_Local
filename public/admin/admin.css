@@ -1,0 +1,220 @@
+/* ==========================================================================
+   Painel do site — Davi Ramos
+   Folha própria, separada da do site: aqui o que importa é formulário em pé,
+   legível no celular, sem animação nenhuma atrapalhando quem está digitando.
+   ========================================================================== */
+
+:root {
+  --bg: #0d0c0f;
+  --bg-alt: #141318;
+  --surface: #1b1a20;
+  --surface-2: #232128;
+  --line: #322f3a;
+  --text: #f5f2ef;
+  --text-muted: #a9a2b0;
+  --accent: #f2b53c;
+  --accent-strong: #ffc85e;
+  --accent-ink: #201603;
+  --erro: #ff7a66;
+  --ok: #4ade80;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; font-weight: 800; letter-spacing: -0.01em; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { margin: 0 0 0.8rem; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--text); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sm { padding: 0.45rem 0.9rem; font-size: 0.88rem; }
+.btn-perigo { background: transparent; border-color: var(--line); color: var(--erro); }
+.btn-perigo:hover { border-color: var(--erro); }
+
+/* ---------- entrada ---------- */
+.entrada {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.cartao {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.6rem;
+  text-align: center;
+}
+.cartao .marca { margin: 0 auto 1rem; border-radius: 12px; display: block; }
+.cartao .sub { color: var(--text-muted); margin-bottom: 1.5rem; }
+.cartao label {
+  display: block;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.86rem;
+  margin-bottom: 0.35rem;
+}
+.cartao input { margin-bottom: 1rem; }
+.cartao .btn { width: 100%; margin-top: 0.4rem; }
+
+/* ---------- campos ---------- */
+input,
+textarea,
+select {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.85rem;
+}
+textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+.erro { color: var(--erro); font-size: 0.9rem; text-align: left; margin: 0 0 0.8rem; }
+
+/* ---------- painel ---------- */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-alt);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topo-marca { display: flex; align-items: center; gap: 0.7rem; }
+.topo-marca img { border-radius: 8px; }
+.topo-marca div { display: flex; flex-direction: column; line-height: 1.25; }
+.topo-marca small { color: var(--text-muted); font-size: 0.8rem; }
+.topo-acoes { display: flex; gap: 0.5rem; }
+
+.abas {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.7rem 1rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.aba {
+  flex: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+.aba.is-ativa { color: var(--accent); border-bottom-color: var(--accent); }
+
+.conteudo { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* ---------- blocos de edição ---------- */
+.bloco {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.bloco > h2 { margin-bottom: 1rem; }
+.campo { margin-bottom: 1rem; }
+.campo > label { display: block; font-weight: 700; font-size: 0.86rem; margin-bottom: 0.3rem; }
+.campo .dica { color: var(--text-muted); font-size: 0.8rem; margin: 0.3rem 0 0; }
+
+.linha-acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.4rem; }
+
+.item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem;
+  margin-bottom: 0.8rem;
+  background: var(--bg-alt);
+}
+.item-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+.item-topo strong { font-size: 0.95rem; }
+.item-botoes { display: flex; gap: 0.3rem; }
+.mini {
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.mini:hover { border-color: var(--accent); color: var(--accent); }
+.mini[disabled] { opacity: 0.35; cursor: default; }
+.mini-perigo:hover { border-color: var(--erro); color: var(--erro); }
+
+.vazio { color: var(--text-muted); text-align: center; padding: 1.5rem 0; }
+
+/* ---------- recado de salvo ---------- */
+.aviso-salvo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.2rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius);
+  padding: 0.8rem 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+  max-width: calc(100vw - 2rem);
+}
+.aviso-salvo.is-erro { border-left-color: var(--erro); }
+
+@media (max-width: 520px) {
+  .topo { flex-direction: column; align-items: stretch; }
+  .topo-acoes .btn { flex: 1; }
+}

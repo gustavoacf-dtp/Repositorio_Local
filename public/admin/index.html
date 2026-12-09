@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel — Davi Ramos</title>
+    <meta name="theme-color" content="#0d0c0f" />
+    <link rel="icon" href="../assets/img/logo.png" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- ENTRADA ------------------------------------------------------ -->
+    <main class="entrada" id="telaEntrada" hidden>
+      <form class="cartao" id="formEntrada" novalidate>
+        <img class="marca" src="../assets/img/logo.png" alt="" width="64" height="64" />
+        <h1>Painel do site</h1>
+        <p class="sub">Entre para editar o conteúdo.</p>
+
+        <label for="usuario">Usuário</label>
+        <input id="usuario" name="usuario" autocomplete="username" required autocapitalize="none" spellcheck="false" />
+
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+
+        <p class="erro" id="erroEntrada" role="alert" hidden></p>
+
+        <button class="btn btn-primary" type="submit" id="botaoEntrar">Entrar</button>
+      </form>
+    </main>
+
+    <!-- PAINEL ------------------------------------------------------- -->
+    <div class="painel" id="telaPainel" hidden>
+      <header class="topo">
+        <div class="topo-marca">
+          <img src="../assets/img/logo.png" alt="" width="36" height="36" />
+          <div>
+            <strong>Painel do site</strong>
+            <small id="quemSou"></small>
+          </div>
+        </div>
+        <div class="topo-acoes">
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">Ver o site</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="botaoSair">Sair</button>
+        </div>
+      </header>
+
+      <nav class="abas" aria-label="Seções do painel">
+        <button type="button" class="aba is-ativa" data-aba="secoes">Textos</button>
+        <button type="button" class="aba" data-aba="videos">Vídeos</button>
+        <button type="button" class="aba" data-aba="avisos">Avisos</button>
+      </nav>
+
+      <main class="conteudo">
+        <section class="pagina" data-pagina="secoes" id="paginaSecoes"></section>
+        <section class="pagina" data-pagina="videos" id="paginaVideos" hidden></section>
+        <section class="pagina" data-pagina="avisos" id="paginaAvisos" hidden></section>
+      </main>
+    </div>
+
+    <div class="aviso-salvo" id="recado" role="status" aria-live="polite" hidden></div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

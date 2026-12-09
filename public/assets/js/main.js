@@ -557,6 +557,53 @@
     });
   }
 
+  /* ----------------------------------------------- aviso ao abrir o site */
+
+  /* O servidor só injeta a caixa enquanto o aviso está no prazo, então aqui
+     não há data nenhuma para conferir. A dispensa fica no navegador de quem
+     visitou, por aviso: um aviso novo volta a aparecer para todo mundo. */
+  var aviso = document.getElementById("avisoSite");
+
+  if (aviso) {
+    var idAviso = "aviso-visto-" + aviso.getAttribute("data-aviso");
+    var jaViu = false;
+    try {
+      jaViu = localStorage.getItem(idAviso) === "1";
+    } catch (e) {
+      jaViu = false; // navegação privada ou cookies bloqueados: mostra mesmo
+    }
+
+    if (!jaViu) {
+      var focoAnterior = document.activeElement;
+      var fechar = document.getElementById("avisoFechar");
+
+      var dispensar = function () {
+        aviso.hidden = true;
+        document.removeEventListener("keydown", aoTeclar);
+        try {
+          localStorage.setItem(idAviso, "1");
+        } catch (e) {
+          /* sem onde guardar: aparece de novo na próxima visita, e tudo bem */
+        }
+        if (focoAnterior && focoAnterior.focus) focoAnterior.focus();
+      };
+
+      var aoTeclar = function (ev) {
+        if (ev.key === "Escape") dispensar();
+      };
+
+      aviso.hidden = false;
+      document.addEventListener("keydown", aoTeclar);
+      if (fechar) {
+        fechar.addEventListener("click", dispensar);
+        fechar.focus();
+      }
+      aviso.addEventListener("click", function (ev) {
+        if (ev.target === aviso) dispensar(); // clique fora da caixa
+      });
+    }
+  }
+
   /* ------------------------------------------------------- ano no rodapé */
   var ano = document.getElementById("ano");
   if (ano) ano.textContent = String(new Date().getFullYear());

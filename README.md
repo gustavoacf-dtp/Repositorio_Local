@@ -84,6 +84,82 @@ apenas um vídeo toca por vez. Sem capa própria, o site tenta a miniatura
 que num vídeo em pé evita a imagem cortada — e cai para `maxresdefault` e
 `hqdefault` depois.
 
+## Painel de administração
+
+Fica em **`/admin`**, com um link discreto no rodapé (`Painel`). Por ali dá
+para trocar o texto de qualquer seção, publicar vídeos novos e pôr um aviso no
+ar, sem mexer em código e sem fazer deploy: o que é salvo aparece no site na
+hora, porque a página é montada a cada visita com o que está no banco.
+
+O painel tem três abas:
+
+- **Textos** — os sete blocos editáveis: sobre mim, aulas, meus alunos,
+  vídeos, redes sociais, contato e o WhatsApp (número e mensagem pronta).
+- **Vídeos** — as duas galerias. Para incluir um vídeo basta colar o endereço
+  do YouTube; o painel aceita `watch`, `youtu.be`, `shorts`, `embed` e `live`,
+  e extrai o código sozinho. Dá para reordenar com as setas e remover.
+- **Avisos** — o recado que aparece numa janelinha ao abrir o site, com data
+  de início e duração em dias. Passado o prazo ele some sozinho, sem ninguém
+  precisar lembrar de tirar. Quem já fechou o aviso não o vê de novo.
+
+### Segurança
+
+- Senha guardada só como **hash PBKDF2-HMAC-SHA256**, 210 mil iterações, com
+  sal próprio. A senha em si não existe em lugar nenhum do repositório nem do
+  banco.
+- Sessão por **cookie assinado** (HMAC-SHA256), `HttpOnly`, `SameSite=Strict`,
+  `Secure`, válido por 8 horas.
+- **Cinco tentativas erradas pelo mesmo IP trancam o login por 15 minutos** —
+  e nesse período nem a senha certa entra. Usuário errado e senha errada dão
+  exatamente a mesma resposta, para não entregar qual dos dois existe.
+- Toda gravação confere o cabeçalho `Origin`. Um formulário de outro site
+  apontado para a nossa API é recusado com "Pedido de origem desconhecida.".
+- Tudo que o painel manda passa pelo `worker/validar.js` antes de chegar ao
+  banco, e sai escapado na hora de montar a página.
+
+### O que precisa estar configurado
+
+Três segredos do Worker, cadastrados no painel da Cloudflare em
+**Settings → Variables and Secrets** (tipo *Secret*, nunca *Text*):
+
+| Segredo | O que é |
+|---|---|
+| `ADMIN_USUARIO` | o nome de usuário do painel |
+| `ADMIN_SENHA_HASH` | a saída do `node scripts/gerar-senha.mjs` |
+| `SESSAO_SEGREDO` | texto longo e aleatório, só para assinar o cookie |
+
+Para gerar o hash:
+
+```bash
+node scripts/gerar-senha.mjs            # pergunta a senha e imprime o hash
+```
+
+Trocar o `SESSAO_SEGREDO` derruba todas as sessões abertas — é assim que se
+expulsa alguém sem trocar a senha.
+
+E o banco D1, criado uma única vez:
+
+```bash
+npx wrangler d1 create site-davi
+```
+
+O comando devolve um `database_id`; ele vai no `wrangler.jsonc`, no lugar de
+`PREENCHER_COM_O_ID_DO_PAINEL`. As tabelas e o conteúdo inicial se criam
+sozinhos na primeira visita ao site.
+
+### Rodando o painel na sua máquina
+
+Copie `.dev.vars.exemplo` para `.dev.vars` e preencha os três valores. O
+arquivo `.dev.vars` está no `.gitignore` e **não pode** ser commitado.
+
+```bash
+cp .dev.vars.exemplo .dev.vars
+node scripts/gerar-senha.mjs            # cole o hash no .dev.vars
+npx wrangler dev --local
+```
+
+Depois é só abrir `http://localhost:8787/admin`.
+
 ## Formulário de interesse
 
 O envio vai para **daviwrrf@gmail.com** pelo [Formspree](https://formspree.io),
@@ -130,19 +206,28 @@ no site inteiro.
 ```
 public/                      TUDO o que vai para o ar, e só isso
   index.html                 página única, com os pontos editáveis marcados
+  robots.txt                 pede ao Google para não indexar /admin e /api
+  admin/index.html           a casca do painel: login e as três abas
+  admin/admin.css            estilos só do painel
+  admin/admin.js             o painel inteiro
   assets/css/styles.css      estilos e variáveis de tema
-  assets/js/main.js          menu, galerias e formulário
+  assets/js/main.js          menu, galerias, formulário e o aviso
   assets/img/                fotos e capas
   assets/video/              vazia (os vídeos estão no YouTube)
 
 worker/                      o que roda no servidor, nunca servido ao visitante
-  index.js                   porta de entrada
-  db.js                      tabelas, carga inicial e leitura
+  index.js                   porta de entrada: /api, /admin e a página
+  db.js                      tabelas, carga inicial, leitura e gravação
   render.js                  aplica o conteúdo sobre o HTML
   conteudo-padrao.js         o texto do site, e a reserva se o banco falhar
+  auth.js                    senha, sessão e trava de força bruta
+  api.js                     as rotas que o painel chama
+  validar.js                 confere tudo que o painel manda antes de gravar
 
+scripts/gerar-senha.mjs      gera o hash da senha do painel
 arte/logo-original.png       arte da logo em alta, fora do site
 wrangler.jsonc               configuração do Worker e do banco
+.dev.vars.exemplo            modelo do .dev.vars (que nunca vai para o git)
 ```
 
 Seções da página, nesta ordem: cabeçalho, hero, sobre mim, aulas, meus alunos,
