@@ -56,8 +56,26 @@ export async function gerarHashSenha(senha, iteracoes = ITERACOES) {
   return ['pbkdf2', iteracoes, paraB64url(sal), paraB64url(hash)].join('$');
 }
 
+/**
+ * Diz se o texto tem a cara de um hash nosso. Serve para avisar que o valor
+ * cadastrado no servidor veio truncado ou colado errado — um engano de
+ * configuração que, sem esse aviso, se disfarça de "senha incorreta" e custa
+ * muito tempo para descobrir. Não diz nada sobre a senha em si.
+ */
+export function pareceHash(guardado) {
+  const partes = String(guardado ?? '').trim().split('$');
+  if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
+  const iteracoes = Number(partes[1]);
+  if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;
+  // Sal de 16 bytes e hash de 32 bytes, em base64url: 22 e 43 caracteres.
+  return /^[A-Za-z0-9_-]{22}$/.test(partes[2]) && /^[A-Za-z0-9_-]{43}$/.test(partes[3]);
+}
+
 export async function conferirSenha(senha, guardado) {
-  const partes = String(guardado ?? '').split('$');
+  // O .trim() aqui não é preciosismo: colar o hash num campo de formulário
+  // costuma levar junto um espaço ou uma quebra de linha no fim, e sem isto
+  // o login falharia para sempre dizendo apenas "senha não confere".
+  const partes = String(guardado ?? '').trim().split('$');
   if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
   const iteracoes = Number(partes[1]);
   if (!Number.isInteger(iteracoes) || iteracoes < 10000) return false;

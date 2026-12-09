@@ -15,6 +15,7 @@ import {
   limparTentativas,
   LIMITE_TENTATIVAS,
   NOME_COOKIE,
+  pareceHash,
   registrarTentativa,
   tentativasRecentes,
 } from './auth.js';
@@ -104,9 +105,19 @@ async function entrar(request, env, url) {
     return erro('Pedido inválido.', 400);
   }
 
+  // O mesmo .trim() do lado de cá: o valor cadastrado no servidor também pode
+  // ter vindo com espaço sobrando da colagem.
+  if (!pareceHash(ADMIN_SENHA_HASH)) {
+    return erro(
+      'O ADMIN_SENHA_HASH cadastrado no servidor não está no formato esperado — provavelmente foi colado incompleto. Gere de novo e cadastre a linha inteira.',
+      503,
+    );
+  }
+
   const usuario = String(corpo?.usuario ?? '').trim();
   const senha = String(corpo?.senha ?? '');
-  const confere = usuario === ADMIN_USUARIO && (await conferirSenha(senha, ADMIN_SENHA_HASH));
+  const confere =
+    usuario === String(ADMIN_USUARIO).trim() && (await conferirSenha(senha, ADMIN_SENHA_HASH));
 
   if (!confere) {
     await registrarTentativa(env, ip);
